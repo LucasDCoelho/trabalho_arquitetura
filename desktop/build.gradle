@@ -19,6 +19,8 @@ application {
 
 tasks.named('run') {
     workingDir = rootProject.file('assets')
+    // LWJGL carrega bibliotecas nativas; no Java 24+ isso gera aviso sem esta flag.
+    jvmArgs '--enable-native-access=ALL-UNNAMED'
     if (System.getProperty('os.name').toLowerCase().contains('mac')) {
         jvmArgs '-XstartOnFirstThread'
     }

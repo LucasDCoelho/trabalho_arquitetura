@@ -11,7 +11,8 @@ Atualizado em: 2026-11-04
 | 2026-11-04 | Base da migração = `src/solidexercicio10` | Já separa model/repository/presentation | — | — |
 | 2026-11-04 | Motor `Partida` puro (Comando → ResultadoTurno/Evento), `Random`/`Clock` injetados | Reuso console/libGDX/Android + testes determinísticos | Mais classes | Sprint 2 |
 | 2026-11-04 | Config Java compartilhada em `gradle/java-module.gradle` aplicada por módulo (não `subprojects{}`) | Módulo android futuro não pode receber plugin `java` | — | Sprint 4 |
-| 2026-11-04 | `options.release = 17` em vez de toolchain | Compila com qualquer JDK 17–24 sem baixar JDK | — | — |
+| 2026-11-04 | `options.release = 17` em vez de toolchain | Compila com qualquer JDK ≥ 17 sem baixar JDK | — | — |
+| 2026-11-04 | Wrapper Gradle 8.14.3 → 9.1.0 | PC do operador usa JDK 25 (class file 69); Gradle 8.14 só roda até JDK 24 | Checar compatibilidade do Android Gradle Plugin na Sprint 4 | Sprint 4 |
 | 2026-11-04 | Sprint 2: módulos `jogo` (libGDX compartilhado) e `desktop` (LWJGL3); `core` segue sem libGDX | Requisito + reuso no Android | Um módulo a mais que o template | Sprint 4 |
 | 2026-11-04 | Presenter `SessaoPartida` + `TradutorEventos` entre tela e motor | Testar mensagens/sons/ranking sem OpenGL | Indireção | — |
 | 2026-11-04 | libGDX 1.13.1; fonte própria (DejaVu, Latin-1) | Fonte padrão sem acentos | Assets gerados por script | — |
@@ -27,6 +28,8 @@ Atualizado em: 2026-11-04
 | B03 | GitHub Project, issues e milestones não criados | Nota de gestão (histórico real) | Lucas | Aberto |
 
 ## Lições aprendidas
+
+- 2026-11-04 — Confirmar `java -version` da máquina do operador antes de fixar versão do Gradle.
 
 ## Deferred ideas
 

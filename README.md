@@ -26,7 +26,7 @@ Cada sprint concluída recebe uma tag Git (`sprint-1`, `sprint-2`…).
 
 ## Requisitos
 
-- **JDK 17 a 24** (o Gradle 8.14 do wrapper não roda em JDK 25+). Confira com `java -version`.
+- **JDK 17 ou mais novo** (inclusive JDK 25). O wrapper usa Gradle 9.1, primeira versão que roda no Java 25. Confira com `java -version`.
 - Não precisa instalar Gradle: use o wrapper (`gradlew` / `gradlew.bat`). A primeira execução baixa o Gradle e as dependências.
 
 ## Como executar
