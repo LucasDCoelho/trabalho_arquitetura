@@ -1,106 +1,97 @@
-# Missão Marte Unifor — Jogo OO em Console
+# Missão Marte Unifor
 
-**Disciplina:** Projeto arquitetura de sistemas 
+**Disciplina:** Projeto Arquitetura de Sistemas — Projeto Integrador
 **Repositório:** https://github.com/LucasDCoelho/trabalho_arquitetura
+
+Evolução incremental do jogo Missão Marte Unifor: de aplicação Java de console para jogo gráfico multiplataforma (libGDX desktop + Android) com servidor de ranking (Spring Boot).
 
 ## Integrantes
 
-| Nome | Matrícula | GitHub |
-|---|---|---|
-| Lucas Coelho | 2510461 | LucasDCoelho |
-| João Pedro Carvalho | 2510547 | carvalho-jp |
+| Nome | Matrícula | GitHub | Papel |
+|---|---|---|---|
+| Lucas Coelho | 2510461 | LucasDCoelho | Desenvolvimento |
+| João Pedro Carvalho | 2510547 | carvalho-jp | Product Owner |
 
-## Sobre o Projeto
+## Andamento
 
-Este repositório mantém a versão original do jogo em `src/missao` e também inclui uma refatoração em `src/solidexercicio10`, organizada com foco nos princípios SOLID.
+| Sprint | Período | Entrega | Status |
+|---|---|---|---|
+| 1 — Arquitetura + Gradle | 03/11–08/11 | Console via Gradle, motor de partida isolado, testes JUnit 5 | 🟡 |
+| 2 — libGDX desktop | 09/11–15/11 | Jogo gráfico | ⏳ |
+| 3 — Servidor + ranking global | 16/11–22/11 | Spring Boot + API REST | ⏳ |
+| 4 — Android + melhoria | 23/11–29/11 | APK + mecânica nova | ⏳ |
+| 5 — Estabilização | 30/11–03/12 | Apresentação e relatório | ⏳ |
 
-A ideia da refatoração é separar responsabilidades de negócio, apresentação e persistência, mantendo o fluxo principal do jogo funcionando e melhorando a manutenção do código. A versão original foi preservada para permitir comparação entre o antes e o depois.
+Cada sprint concluída recebe uma tag Git (`sprint-1`, `sprint-2`…).
+
+## Requisitos
+
+- **JDK 17 a 24** (o Gradle 8.14 do wrapper não roda em JDK 25+). Confira com `java -version`.
+- Não precisa instalar Gradle: use o wrapper (`gradlew` / `gradlew.bat`). A primeira execução baixa o Gradle e as dependências.
+
+## Como executar (versão atual)
+
+Na raiz do repositório:
+
+```bash
+# Windows
+gradlew.bat test                 # roda os testes
+gradlew.bat :console:installDist # gera o executável
+console\build\install\console\bin\console.bat
+
+# Linux / macOS
+./gradlew test
+./gradlew :console:installDist
+console/build/install/console/bin/console
+```
+
+Também funciona `gradlew :console:run --console=plain`, mas o executável acima mostra o terminal sem a barra de progresso do Gradle.
+
+> Acentos aparecendo como `?` no Windows: rode `chcp 65001` antes do jogo.
+
+O ranking local é salvo em `ranking-local.txt` na pasta de onde o jogo foi iniciado (fora do git).
 
 ## Estrutura
 
 ```text
-src/
-├── missao/
-│   ├── Main.java
-│   ├── Missao.java
-│   ├── Nave.java
-│   ├── Passageiro.java
-│   ├── Professor.java
-│   ├── Engenheiro.java
-│   ├── Astronauta.java
-│   ├── Asteroide.java
-│   ├── Inimigo.java
-│   └── Dificuldade.java
-│
-└── solidexercicio10/
-    ├── Main.java
-    ├── model/
-    │   ├── EntidadeMapa.java
-    │   ├── Posicionavel.java
-    │   ├── Movel.java
-    │   ├── Dificuldade.java
-    │   ├── Passageiro.java
-    │   ├── Professor.java
-    │   ├── Engenheiro.java
-    │   ├── Astronauta.java
-    │   ├── Asteroide.java
-    │   ├── Inimigo.java
-    │   ├── Nave.java
-    │   └── Missao.java
-    ├── presentation/
-    │   └── MapaRenderer.java
-    ├── repository/
-    │   ├── RankingRepository.java
-    │   ├── RankingService.java
-    │   └── RankingEntry.java
-    └── service/
-        └── JogoService.java
+.
+├── core/       # regras do jogo (domínio, aplicação, persistência local) — sem console, sem libGDX
+├── console/    # versão em texto: lê teclado, imprime mapa e mensagens
+├── docs/       # sprint-1-arquitetura.md (antes × depois, decisões, princípios) + Javadoc antigo
+├── .specs/     # planejamento técnico (roadmap, estado, specs das sprints)
+└── src/        # versões anteriores, preservadas para comparação
+    ├── missao/            # original
+    └── solidexercicio10/  # refatoração SOLID (exercício 10)
 ```
 
-## Compilação e Execução
+Arquitetura detalhada: [`docs/sprint-1-arquitetura.md`](docs/sprint-1-arquitetura.md).
 
-Execute os comandos abaixo a partir da raiz do repositório:
+## Como jogar
+
+| Comando | Ação |
+|---|---|
+| `w` `s` `a` `d` | Mover para cima / baixo / esquerda / direita (custa 1 ponto) |
+| `c` | Embarcar o passageiro da posição atual |
+| `q` | Abortar missão |
+
+- Professor vale 15 pontos, Engenheiro 20, Astronauta 10.
+- Colidir com asteroide (`#`) ou inimigo (`X`) tira uma vida; são 3 vidas.
+- Pontuação chegando a 0 encerra a partida.
+- Depois de resgatar todos, volte à plataforma `L` em (0,0) para vencer e entrar no ranking.
+
+## Versões anteriores (sem Gradle)
 
 ```bash
+# original
 javac -d out src/missao/*.java
 java -cp out missao.Main
 ```
 
-Para executar a versão refatorada:
-
 ```powershell
+# refatoração SOLID
 $files = Get-ChildItem -Recurse -Filter *.java -Path src/solidexercicio10 | ForEach-Object { $_.FullName }
 javac -d out $files
 java -cp out solidexercicio10.Main
 ```
 
-> Requer JDK 8 ou superior.
-
-## Como Jogar
-
-| Comando | Ação |
-|---|---|
-| `w` | Mover para cima |
-| `s` | Mover para baixo |
-| `a` | Mover para a esquerda |
-| `d` | Mover para a direita |
-| `c` | Embarcar passageiro na posição atual |
-| `q` | Sair / abortar missão |
-
-- Cada movimento custa `1` ponto.
-- Embarcar um passageiro vale pontos de acordo com seu tipo.
-- Colidir com asteroide ou inimigo reduz a vida da nave.
-- Quando todos os passageiros forem resgatados, o jogador deve voltar para `(0,0)` para concluir a missão.
-- O ranking pode ser consultado e resetado pelo menu do jogo.
-
-## Geração de Javadoc
-
-```bash
-javadoc -d docs -encoding UTF-8 -charset UTF-8 -sourcepath src missao
-```
-
-Os arquivos HTML serão gerados em `docs/` (abra `docs/index.html`).
-
-## Revisão crítica
-
-A análise da aplicação em SOLID está registrada em `REVISAO-SOLID.md`. Nesse documento são discutidas as decisões de projeto, as melhorias possíveis e os pontos que ainda poderiam ser refinados.
+A análise SOLID do exercício 10 está em `REVISAO-SOLID.md`.
