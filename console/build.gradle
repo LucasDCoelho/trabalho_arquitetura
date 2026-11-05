@@ -1,0 +1,18 @@
+plugins {
+    id 'application'
+}
+
+apply from: rootProject.file('gradle/java-module.gradle')
+
+dependencies {
+    implementation project(':core')
+}
+
+application {
+    mainClass = 'missaomarte.console.Main'
+}
+
+tasks.named('run') {
+    standardInput = System.in
+    workingDir = rootProject.projectDir
+}

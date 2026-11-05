@@ -1,0 +1,10 @@
+// Configuração comum fica em gradle/java-module.gradle e é aplicada por cada módulo Java.
+// Assim, módulos futuros (android) não herdam o plugin 'java' por engano.
+allprojects {
+    group = 'br.unifor.missaomarte'
+    version = '0.1.0-sprint1'
+
+    repositories {
+        mavenCentral()
+    }
+}

@@ -1,0 +1,7 @@
+plugins {
+    id 'java-library'
+}
+
+apply from: rootProject.file('gradle/java-module.gradle')
+
+// O core NÃO pode depender de console, libGDX ou rede: é o domínio compartilhado.

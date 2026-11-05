@@ -1,0 +1,4 @@
+rootProject.name = 'missao-marte-unifor'
+
+include 'core'
+include 'console'

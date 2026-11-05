@@ -2,8 +2,15 @@
 out/
 *.class
 
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
 # Arquivos gerados pelo jogo
 ranking.json
+ranking-solid-exercicio10.json
+ranking-local.txt
 
 # IDEs e editores
 .idea/
