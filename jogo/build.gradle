@@ -1,0 +1,10 @@
+plugins {
+    id 'java-library'
+}
+
+apply from: rootProject.file('gradle/java-module.gradle')
+
+dependencies {
+    api project(':core')
+    api "com.badlogicgames.gdx:gdx:$gdxVersion"
+}

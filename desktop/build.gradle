@@ -1,0 +1,25 @@
+plugins {
+    id 'application'
+}
+
+apply from: rootProject.file('gradle/java-module.gradle')
+
+dependencies {
+    implementation project(':jogo')
+    implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+}
+
+// Os assets ficam na raiz do repositório e entram no classpath (e no jar) do desktop.
+sourceSets.main.resources.srcDirs += [rootProject.file('assets').path]
+
+application {
+    mainClass = 'missaomarte.desktop.DesktopLauncher'
+}
+
+tasks.named('run') {
+    workingDir = rootProject.file('assets')
+    if (System.getProperty('os.name').toLowerCase().contains('mac')) {
+        jvmArgs '-XstartOnFirstThread'
+    }
+}
