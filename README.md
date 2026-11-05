@@ -16,8 +16,8 @@ Evolução incremental do jogo Missão Marte Unifor: de aplicação Java de cons
 
 | Sprint | Período | Entrega | Status |
 |---|---|---|---|
-| 1 — Arquitetura + Gradle | 03/11–08/11 | Console via Gradle, motor de partida isolado, testes JUnit 5 | 🟡 |
-| 2 — libGDX desktop | 09/11–15/11 | Jogo gráfico | ⏳ |
+| 1 — Arquitetura + Gradle | 03/11–08/11 | Console via Gradle, motor de partida isolado, testes JUnit 5 | ✅ |
+| 2 — libGDX desktop | 09/11–15/11 | Jogo gráfico | 🟡 |
 | 3 — Servidor + ranking global | 16/11–22/11 | Spring Boot + API REST | ⏳ |
 | 4 — Android + melhoria | 23/11–29/11 | APK + mecânica nova | ⏳ |
 | 5 — Estabilização | 30/11–03/12 | Apresentação e relatório | ⏳ |
@@ -29,9 +29,26 @@ Cada sprint concluída recebe uma tag Git (`sprint-1`, `sprint-2`…).
 - **JDK 17 a 24** (o Gradle 8.14 do wrapper não roda em JDK 25+). Confira com `java -version`.
 - Não precisa instalar Gradle: use o wrapper (`gradlew` / `gradlew.bat`). A primeira execução baixa o Gradle e as dependências.
 
-## Como executar (versão atual)
+## Como executar
 
-Na raiz do repositório:
+### Jogo gráfico (desktop)
+
+```bash
+gradlew.bat desktop:run          # Windows
+./gradlew desktop:run            # Linux / macOS
+```
+
+| Tecla | Ação |
+|---|---|
+| WASD ou setas | mover |
+| C ou Espaço | embarcar |
+| M | liga/desliga som |
+| ESC ou Q | abortar |
+
+No menu: digite o nome, setas esquerda/direita mudam a dificuldade, cima/baixo o tamanho do mapa, ENTER joga, F1 abre o ranking.
+O ranking do jogo gráfico fica em `~/.missao-marte/ranking-local.txt`.
+
+### Console e testes
 
 ```bash
 # Windows
@@ -57,16 +74,20 @@ O ranking local é salvo em `ranking-local.txt` na pasta de onde o jogo foi inic
 .
 ├── core/       # regras do jogo (domínio, aplicação, persistência local) — sem console, sem libGDX
 ├── console/    # versão em texto: lê teclado, imprime mapa e mensagens
-├── docs/       # sprint-1-arquitetura.md (antes × depois, decisões, princípios) + Javadoc antigo
+├── jogo/       # cliente libGDX compartilhado: telas, recursos, presenters (reusado pelo Android)
+├── desktop/    # launcher LWJGL3 (janela)
+├── assets/     # imagens, sons e fontes (autorais; ver assets/CREDITOS.md)
+├── ferramentas/# gerar_assets.py
+├── docs/       # sprint-1-arquitetura.md, sprint-2-libgdx.md + Javadoc antigo
 ├── .specs/     # planejamento técnico (roadmap, estado, specs das sprints)
 └── src/        # versões anteriores, preservadas para comparação
     ├── missao/            # original
     └── solidexercicio10/  # refatoração SOLID (exercício 10)
 ```
 
-Arquitetura detalhada: [`docs/sprint-1-arquitetura.md`](docs/sprint-1-arquitetura.md).
+Arquitetura: [`docs/sprint-1-arquitetura.md`](docs/sprint-1-arquitetura.md) · libGDX e ciclo de vida: [`docs/sprint-2-libgdx.md`](docs/sprint-2-libgdx.md).
 
-## Como jogar
+## Regras do jogo
 
 | Comando | Ação |
 |---|---|
