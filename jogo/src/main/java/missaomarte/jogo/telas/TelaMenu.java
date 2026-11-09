@@ -11,12 +11,17 @@ import missaomarte.dominio.Missao;
 import missaomarte.dominio.partida.Partida;
 import missaomarte.jogo.DependenciasJogo;
 import missaomarte.jogo.MissaoMarteGame;
+import missaomarte.jogo.apresentacao.ControlesToque;
 import missaomarte.jogo.apresentacao.EstadoMenu;
+import missaomarte.jogo.apresentacao.LayoutsToque;
+import missaomarte.jogo.apresentacao.LayoutsToque.AcaoMenu;
 import missaomarte.jogo.apresentacao.SessaoPartida;
 
 /** Menu: nome do piloto, dificuldade e tamanho do mapa. */
 public class TelaMenu extends TelaBase {
     private final EstadoMenu estado;
+    private final ControlesToque<AcaoMenu> toqueConvidado = LayoutsToque.menu(true);
+    private final ControlesToque<AcaoMenu> toqueConectado = LayoutsToque.menu(false);
     private float relogioCursor;
 
     public TelaMenu(MissaoMarteGame jogo) {
@@ -40,9 +45,9 @@ public class TelaMenu extends TelaBase {
                             estado.apagar();
                         }
                     }
-                    case Keys.F1 -> jogo.trocarTela(new TelaRanking(jogo));
-                    case Keys.F2 -> jogo.trocarTela(new TelaConta(jogo));
-                    case Keys.ESCAPE -> Gdx.app.exit();
+                    case Keys.F1 -> abrirRanking();
+                    case Keys.F2 -> abrirConta();
+                    case Keys.ESCAPE, Keys.BACK -> Gdx.app.exit();
                     default -> {
                         return false;
                     }
@@ -58,7 +63,41 @@ public class TelaMenu extends TelaBase {
                 }
                 return true;
             }
+
+            @Override
+            public boolean touchDown(int telaX, int telaY, int ponteiro, int botao) {
+                return acaoNoToque(controles(), telaX, telaY).map(acao -> {
+                    executar(acao);
+                    return true;
+                }).orElse(false);
+            }
         };
+    }
+
+    /** Sem conta conectada há o campo do nome do piloto. */
+    private ControlesToque<AcaoMenu> controles() {
+        return jogo.getOnline().estaConectado() ? toqueConectado : toqueConvidado;
+    }
+
+    private void executar(AcaoMenu acao) {
+        switch (acao) {
+            case JOGAR -> iniciarPartida();
+            case DIFICULDADE_ANTERIOR -> estado.dificuldadeAnterior();
+            case PROXIMA_DIFICULDADE -> estado.proximaDificuldade();
+            case AUMENTAR_MAPA -> estado.aumentarMapa();
+            case DIMINUIR_MAPA -> estado.diminuirMapa();
+            case EDITAR_NOME -> abrirTecladoNaTela();
+            case RANKING -> abrirRanking();
+            case CONTA -> abrirConta();
+        }
+    }
+
+    private void abrirRanking() {
+        jogo.trocarTela(new TelaRanking(jogo));
+    }
+
+    private void abrirConta() {
+        jogo.trocarTela(new TelaConta(jogo));
     }
 
     private void iniciarPartida() {
@@ -91,10 +130,13 @@ public class TelaMenu extends TelaBase {
                 d.passageiros(), d.asteroides(), d.inimigos(), d.pontuacaoInicial()), 360, CINZA);
         textoCentralizado(recursos.fonteTexto(), "Tamanho do mapa:  <  " + lado + " x " + lado + "  >", 300, Color.WHITE);
 
-        textoCentralizado(recursos.fonteTexto(), "ENTER jogar", 200, VERDE);
-        textoCentralizado(recursos.fonteTexto(),
-                "Digite o nome  ·  Setas esq/dir: dificuldade  ·  Setas cima/baixo: tamanho", 150, CINZA);
-        textoCentralizado(recursos.fonteTexto(), "F1 ranking  ·  F2 conta  ·  ESC sair", 120, CINZA);
+        if (!controlesNaTela) {
+            textoCentralizado(recursos.fonteTexto(), "ENTER jogar", 200, VERDE);
+            textoCentralizado(recursos.fonteTexto(),
+                    "Digite o nome  ·  Setas esq/dir: dificuldade  ·  Setas cima/baixo: tamanho", 150, CINZA);
+            textoCentralizado(recursos.fonteTexto(), "F1 ranking  ·  F2 conta  ·  ESC sair", 120, CINZA);
+        }
         batch.end();
+        desenharBotoes(controles(), null);
     }
 }

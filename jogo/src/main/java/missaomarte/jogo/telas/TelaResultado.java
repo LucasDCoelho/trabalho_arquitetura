@@ -8,7 +8,10 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import missaomarte.dominio.partida.EstadoPartida;
 import missaomarte.dominio.partida.ResumoPartida;
 import missaomarte.jogo.MissaoMarteGame;
+import missaomarte.jogo.apresentacao.ControlesToque;
 import missaomarte.jogo.apresentacao.EstadoEnvioPartida;
+import missaomarte.jogo.apresentacao.LayoutsToque;
+import missaomarte.jogo.apresentacao.LayoutsToque.AcaoResultado;
 import missaomarte.jogo.apresentacao.SessaoPartida;
 
 /** Estatísticas da partida encerrada. */
@@ -16,6 +19,7 @@ public class TelaResultado extends TelaBase {
     private final ResumoPartida resumo;
     private final boolean salva;
     private final EstadoEnvioPartida envio;
+    private final ControlesToque<AcaoResultado> toque = LayoutsToque.resultado();
 
     public TelaResultado(MissaoMarteGame jogo, SessaoPartida sessao) {
         super(jogo);
@@ -32,15 +36,34 @@ public class TelaResultado extends TelaBase {
             @Override
             public boolean keyDown(int tecla) {
                 switch (tecla) {
-                    case Keys.ENTER, Keys.NUMPAD_ENTER, Keys.ESCAPE -> jogo.trocarTela(new TelaMenu(jogo));
-                    case Keys.F1 -> jogo.trocarTela(new TelaRanking(jogo));
+                    case Keys.ENTER, Keys.NUMPAD_ENTER, Keys.ESCAPE, Keys.BACK -> voltarAoMenu();
+                    case Keys.F1 -> abrirRanking();
                     default -> {
                         return false;
                     }
                 }
                 return true;
             }
+
+            @Override
+            public boolean touchDown(int telaX, int telaY, int ponteiro, int botao) {
+                return acaoNoToque(toque, telaX, telaY).map(acao -> {
+                    switch (acao) {
+                        case MENU -> voltarAoMenu();
+                        case RANKING -> abrirRanking();
+                    }
+                    return true;
+                }).orElse(false);
+            }
         };
+    }
+
+    private void voltarAoMenu() {
+        jogo.trocarTela(new TelaMenu(jogo));
+    }
+
+    private void abrirRanking() {
+        jogo.trocarTela(new TelaRanking(jogo));
     }
 
     @Override
@@ -67,8 +90,11 @@ public class TelaResultado extends TelaBase {
             textoCentralizado(f, "Pontuação salva no ranking local.", 270, VERDE);
         }
         textoCentralizadoQuebrado(f, envio.getMensagem(), 235, corDoEnvio());
-        textoCentralizado(f, "ENTER voltar ao menu  ·  F1 ranking", 150, CINZA);
+        if (!controlesNaTela) {
+            textoCentralizado(f, "ENTER voltar ao menu  ·  F1 ranking", 150, CINZA);
+        }
         batch.end();
+        desenharBotoes(toque, null);
     }
 
     private Color corDoEnvio() {

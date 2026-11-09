@@ -8,15 +8,21 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 import missaomarte.aplicacao.RankingIndisponivelException;
 import missaomarte.aplicacao.RegistroRanking;
 import missaomarte.jogo.MissaoMarteGame;
+import missaomarte.jogo.apresentacao.ControlesToque;
 import missaomarte.jogo.apresentacao.EstadoAbasRanking;
+import missaomarte.jogo.apresentacao.EstadoAbasRanking.Aba;
+import missaomarte.jogo.apresentacao.LayoutsToque;
+import missaomarte.jogo.apresentacao.LayoutsToque.AcaoRanking;
 import missaomarte.jogo.rede.ServicoOnline;
 
 /**
  * Abas do ranking. Local: top 5 da máquina; R apaga o histórico (pede confirmação com segundo R).
  * Global e Minhas: carregadas do servidor ao entrar na aba; o R não faz nada nelas.
+ * No toque, cada aba tem seu botão (tocar na aba atual recarrega) e APAGAR, só na Local, faz o papel do R.
  */
 public class TelaRanking extends TelaBase {
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -26,6 +32,8 @@ public class TelaRanking extends TelaBase {
     private String aviso = "";
     private boolean confirmarReset;
     private final EstadoAbasRanking abas = new EstadoAbasRanking(ZoneId.systemDefault());
+    private final ControlesToque<AcaoRanking> toqueComReset = LayoutsToque.ranking(true);
+    private final ControlesToque<AcaoRanking> toqueSemReset = LayoutsToque.ranking(false);
 
     public TelaRanking(MissaoMarteGame jogo) {
         super(jogo);
@@ -47,13 +55,9 @@ public class TelaRanking extends TelaBase {
             @Override
             public boolean keyDown(int tecla) {
                 switch (tecla) {
-                    case Keys.R -> {
-                        if (abas.permiteReset()) {
-                            resetar();
-                        }
-                    }
+                    case Keys.R -> pedirReset();
                     case Keys.TAB -> alternarAba();
-                    case Keys.ESCAPE, Keys.ENTER, Keys.NUMPAD_ENTER -> jogo.trocarTela(new TelaMenu(jogo));
+                    case Keys.ESCAPE, Keys.BACK, Keys.ENTER, Keys.NUMPAD_ENTER -> voltar();
                     default -> {
                         confirmarReset = false;
                         return false;
@@ -61,13 +65,71 @@ public class TelaRanking extends TelaBase {
                 }
                 return true;
             }
+
+            @Override
+            public boolean touchDown(int telaX, int telaY, int ponteiro, int botao) {
+                if (!controlesNaTela) {
+                    return false;
+                }
+                Optional<AcaoRanking> acao = acaoNoToque(controles(), telaX, telaY);
+                // Como uma tecla qualquer: tocar fora do APAGAR desfaz o pedido de confirmação.
+                if (acao.orElse(null) != AcaoRanking.APAGAR) {
+                    confirmarReset = false;
+                }
+                acao.ifPresent(TelaRanking.this::executar);
+                return acao.isPresent();
+            }
         };
     }
 
+    private ControlesToque<AcaoRanking> controles() {
+        return abas.permiteReset() ? toqueComReset : toqueSemReset;
+    }
+
+    private void executar(AcaoRanking acao) {
+        switch (acao) {
+            case ABA_LOCAL -> irParaAba(Aba.LOCAL);
+            case ABA_GLOBAL -> irParaAba(Aba.GLOBAL);
+            case ABA_MINHAS -> irParaAba(Aba.MINHAS);
+            case APAGAR -> pedirReset();
+            case VOLTAR -> voltar();
+        }
+    }
+
+    private static AcaoRanking acaoDaAba(Aba aba) {
+        return switch (aba) {
+            case LOCAL -> AcaoRanking.ABA_LOCAL;
+            case GLOBAL -> AcaoRanking.ABA_GLOBAL;
+            case MINHAS -> AcaoRanking.ABA_MINHAS;
+        };
+    }
+
+    private void voltar() {
+        jogo.trocarTela(new TelaMenu(jogo));
+    }
+
+    private void pedirReset() {
+        if (abas.permiteReset()) {
+            resetar();
+        }
+    }
+
     private void alternarAba() {
+        Aba[] todas = Aba.values();
+        irParaAba(todas[(abas.getAba().ordinal() + 1) % todas.length]);
+    }
+
+    /**
+     * Avança pelas abas até o alvo e carrega só ele. Pedir a aba atual dá a volta completa e a recarrega;
+     * respostas pendentes de pedidos anteriores continuam ignoradas.
+     */
+    private void irParaAba(Aba alvo) {
         confirmarReset = false;
         aviso = "";
-        switch (abas.proximaAba()) {
+        do {
+            abas.proximaAba();
+        } while (abas.getAba() != alvo);
+        switch (alvo) {
             case LOCAL -> recarregar();
             case GLOBAL -> carregarGlobal();
             case MINHAS -> carregarMinhas();
@@ -95,7 +157,8 @@ public class TelaRanking extends TelaBase {
     private void resetar() {
         if (!confirmarReset) {
             confirmarReset = true;
-            aviso = "Pressione R de novo para apagar o ranking.";
+            aviso = controlesNaTela ? "Toque em APAGAR de novo para apagar o ranking."
+                    : "Pressione R de novo para apagar o ranking.";
             return;
         }
         confirmarReset = false;
@@ -113,13 +176,16 @@ public class TelaRanking extends TelaBase {
         BitmapFont f = recursos.fonteTexto();
         batch.begin();
         desenharFundo(0, 0, MissaoMarteGame.LARGURA_MUNDO, MissaoMarteGame.ALTURA_MUNDO);
-        textoCentralizado(f, seletorDeAbas(), 565, Color.WHITE);
+        if (!controlesNaTela) {
+            textoCentralizado(f, seletorDeAbas(), 565, Color.WHITE);
+        }
         if (abas.getAba() == EstadoAbasRanking.Aba.LOCAL) {
             desenharLocal(f);
         } else {
             desenharOnline(f);
         }
         batch.end();
+        desenharBotoes(controles(), acaoDaAba(abas.getAba()));
     }
 
     private String seletorDeAbas() {
@@ -144,7 +210,9 @@ public class TelaRanking extends TelaBase {
         }
         Color cor = abas.getSituacao() == EstadoAbasRanking.Situacao.ERRO ? VERMELHO : CINZA;
         textoCentralizadoQuebrado(f, abas.getMensagem(), 480, cor);
-        textoCentralizado(f, "TAB trocar aba  ·  ENTER/ESC voltar", 150, CINZA);
+        if (!controlesNaTela) {
+            textoCentralizado(f, "TAB trocar aba  ·  ENTER/ESC voltar", 150, CINZA);
+        }
     }
 
     private void desenharLocal(BitmapFont f) {
@@ -161,6 +229,8 @@ public class TelaRanking extends TelaBase {
             y -= 45;
         }
         textoCentralizado(f, aviso, 230, VERMELHO);
-        textoCentralizado(f, "TAB trocar aba  ·  ENTER/ESC voltar  ·  R apagar ranking", 150, CINZA);
+        if (!controlesNaTela) {
+            textoCentralizado(f, "TAB trocar aba  ·  ENTER/ESC voltar  ·  R apagar ranking", 150, CINZA);
+        }
     }
 }

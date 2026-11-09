@@ -4,7 +4,10 @@ import com.badlogic.gdx.Input.Keys;
 import java.util.Optional;
 import missaomarte.dominio.partida.Comando;
 
-/** Teclado → comando do domínio. Só usa as constantes de {@link Keys}; não precisa de janela. */
+/**
+ * Teclado → comando do domínio. Só usa as constantes de {@link Keys}; não precisa de janela.
+ * O botão voltar do Android ({@code BACK}) vale como ESC.
+ */
 public final class TeclasJogo {
     private TeclasJogo() {
     }
@@ -16,7 +19,7 @@ public final class TeclasJogo {
             case Keys.A, Keys.LEFT -> Comando.ESQUERDA;
             case Keys.D, Keys.RIGHT -> Comando.DIREITA;
             case Keys.C, Keys.SPACE -> Comando.EMBARCAR;
-            case Keys.ESCAPE, Keys.Q -> Comando.ABORTAR;
+            case Keys.ESCAPE, Keys.BACK, Keys.Q -> Comando.ABORTAR;
             default -> null;
         });
     }

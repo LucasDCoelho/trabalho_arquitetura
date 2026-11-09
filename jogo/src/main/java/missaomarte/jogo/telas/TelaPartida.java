@@ -15,17 +15,25 @@ import missaomarte.dominio.Limites;
 import missaomarte.dominio.Missao;
 import missaomarte.dominio.Nave;
 import missaomarte.dominio.Passageiro;
+import missaomarte.dominio.partida.Comando;
 import missaomarte.dominio.partida.EstadoPartida;
 import missaomarte.dominio.partida.Partida;
 import missaomarte.jogo.MissaoMarteGame;
+import missaomarte.jogo.apresentacao.ControlesToque;
+import missaomarte.jogo.apresentacao.ControlesToque.Retangulo;
 import missaomarte.jogo.apresentacao.GradeTela;
 import missaomarte.jogo.apresentacao.Interpolador;
+import missaomarte.jogo.apresentacao.LayoutsToque;
+import missaomarte.jogo.apresentacao.LayoutsToque.AcaoPartida;
 import missaomarte.jogo.apresentacao.SessaoPartida;
 import missaomarte.jogo.apresentacao.SomJogo;
 import missaomarte.jogo.apresentacao.TeclasJogo;
 import missaomarte.jogo.recursos.Recursos;
 
-/** Tela da partida. Traduz teclas em comandos e desenha o estado; toda regra está em {@code Partida}. */
+/**
+ * Tela da partida. Traduz teclas e toques em comandos e desenha o estado; toda regra está em {@code Partida}.
+ * Com controles na tela, o D-pad e os botões ficam no canto inferior do painel, fora do mapa.
+ */
 public class TelaPartida extends TelaBase {
     private static final float DURACAO_PASSO = 0.12f;
     private static final float DURACAO_PISCAR = 0.5f;
@@ -36,6 +44,8 @@ public class TelaPartida extends TelaBase {
     private final Partida partida;
     private final GradeTela grade;
     private final Interpolador naveVisual;
+    private final ControlesToque<AcaoPartida> toqueComSom = LayoutsToque.partida(false);
+    private final ControlesToque<AcaoPartida> toqueMudo = LayoutsToque.partida(true);
     private float piscar;
     private float tempoAposFim;
 
@@ -44,7 +54,8 @@ public class TelaPartida extends TelaBase {
         this.sessao = sessao;
         this.partida = sessao.getPartida();
         Limites limites = partida.getMissao().getLimites();
-        this.grade = new GradeTela(limites, 40, 40, 640, 640);
+        Retangulo area = LayoutsToque.AREA_MAPA;
+        this.grade = new GradeTela(limites, area.x(), area.y(), area.largura(), area.altura());
         Nave nave = partida.getMissao().getNave();
         this.naveVisual = new Interpolador(DURACAO_PASSO, nave.getPosicao().x(), nave.getPosicao().y());
     }
@@ -58,21 +69,39 @@ public class TelaPartida extends TelaBase {
                     recursos.alternarMudo();
                     return true;
                 }
-                if (sessao.encerrada()) {
-                    return false;
-                }
-                return TeclasJogo.comandoPara(tecla).map(comando -> {
-                    List<SomJogo> sons = sessao.processar(comando);
-                    sons.forEach(recursos::tocar);
-                    Nave nave = partida.getMissao().getNave();
-                    naveVisual.irPara(nave.getPosicao().x(), nave.getPosicao().y());
-                    if (sessao.colidiuNoUltimoTurno()) {
-                        piscar = DURACAO_PISCAR;
+                return TeclasJogo.comandoPara(tecla).map(TelaPartida.this::executar).orElse(false);
+            }
+
+            @Override
+            public boolean touchDown(int telaX, int telaY, int ponteiro, int botao) {
+                return acaoNoToque(controles(), telaX, telaY).map(acao -> {
+                    if (acao == AcaoPartida.SOM) {
+                        recursos.alternarMudo();
+                        return true;
                     }
-                    return true;
+                    return executar(acao.comando().orElseThrow());
                 }).orElse(false);
             }
         };
+    }
+
+    private ControlesToque<AcaoPartida> controles() {
+        return recursos.isMudo() ? toqueMudo : toqueComSom;
+    }
+
+    /** Caminho único de tecla e toque até o motor. Depois do fim da partida, nada é processado. */
+    private boolean executar(Comando comando) {
+        if (sessao.encerrada()) {
+            return false;
+        }
+        List<SomJogo> sons = sessao.processar(comando);
+        sons.forEach(recursos::tocar);
+        Nave nave = partida.getMissao().getNave();
+        naveVisual.irPara(nave.getPosicao().x(), nave.getPosicao().y());
+        if (sessao.colidiuNoUltimoTurno()) {
+            piscar = DURACAO_PISCAR;
+        }
+        return true;
     }
 
     @Override
@@ -109,6 +138,7 @@ public class TelaPartida extends TelaBase {
             desenharFaixaFinal();
         }
         batch.end();
+        desenharBotoes(controles(), null);
     }
 
     private boolean atualizarETrocouDeTela(float delta) {
@@ -176,15 +206,17 @@ public class TelaPartida extends TelaBase {
         texto(f, String.format("Posição: (%d, %d)", nave.getPosicao().x(), nave.getPosicao().y()), x, 390, CINZA);
 
         float y = 330;
-        boolean primeira = true;
-        for (String msg : sessao.getMensagens()) {
-            texto(f, msg, x, y, primeira ? AMARELO : CINZA);
-            primeira = false;
+        List<String> mensagens = sessao.getMensagens();
+        int quantas = controlesNaTela ? Math.min(mensagens.size(), LayoutsToque.MENSAGENS_PARTIDA_COM_TOQUE) : mensagens.size();
+        for (int i = 0; i < quantas; i++) {
+            texto(f, mensagens.get(i), x, y, i == 0 ? AMARELO : CINZA);
             y -= 28;
         }
 
-        texto(f, "WASD/setas: mover   C/Espaço: embarcar", x, 110, CINZA);
-        texto(f, "M: som " + (recursos.isMudo() ? "(mudo)" : "(ligado)") + "   ESC/Q: abortar", x, 82, CINZA);
+        if (!controlesNaTela) {
+            texto(f, "WASD/setas: mover   C/Espaço: embarcar", x, 110, CINZA);
+            texto(f, "M: som " + (recursos.isMudo() ? "(mudo)" : "(ligado)") + "   ESC/Q: abortar", x, 82, CINZA);
+        }
     }
 
     private void desenharFaixaFinal() {

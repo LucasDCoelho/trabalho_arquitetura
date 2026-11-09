@@ -192,6 +192,25 @@ class EstadoContaTest {
     }
 
     @Test
+    void toqueSelecionaOCampoDiretamente() {
+        EstadoConta c = new EstadoConta();
+        c.selecionarCampo(EstadoConta.Campo.SENHA);
+        assertEquals(EstadoConta.Campo.SENHA, c.getCampo());
+        c.selecionarCampo(EstadoConta.Campo.SENHA);
+        assertEquals(EstadoConta.Campo.SENHA, c.getCampo(), "tocar no campo atual não alterna");
+        c.selecionarCampo(EstadoConta.Campo.NOME);
+        assertEquals(EstadoConta.Campo.NOME, c.getCampo());
+    }
+
+    @Test
+    void ocupadoImpedeSelecionarCampo() {
+        EstadoConta c = preenchido("Ana", "segredo123");
+        c.prepararEnvio();
+        c.selecionarCampo(EstadoConta.Campo.NOME);
+        assertEquals(EstadoConta.Campo.SENHA, c.getCampo());
+    }
+
+    @Test
     void falhaLiberaMostraErroEVoltaParaASenha() {
         EstadoConta c = preenchido("Ana", "segredo123");
         c.prepararEnvio();

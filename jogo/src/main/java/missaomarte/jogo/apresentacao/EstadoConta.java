@@ -87,6 +87,13 @@ public class EstadoConta implements ServicoOnline.Callback<String> {
         }
     }
 
+    /** Toque direto no campo; como o TAB, não muda nada durante um envio. */
+    public void selecionarCampo(Campo novo) {
+        if (!ocupado) {
+            campo = novo;
+        }
+    }
+
     /**
      * Valida e, se estiver tudo certo, marca como ocupado, limpa a senha e devolve o envio.
      * Vazio se já há um envio em andamento ou se os dados são inválidos (nesse caso há mensagem de erro).

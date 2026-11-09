@@ -27,6 +27,11 @@ class TeclasJogoTest {
     }
 
     @Test
+    void voltarDoAndroidAbortaComoEsc() {
+        assertEquals(Comando.ABORTAR, TeclasJogo.comandoPara(Keys.BACK).orElseThrow());
+    }
+
+    @Test
     void outrasTeclasNaoGeramComando() {
         assertTrue(TeclasJogo.comandoPara(Keys.M).isEmpty());
         assertTrue(TeclasJogo.comandoPara(Keys.ENTER).isEmpty());
