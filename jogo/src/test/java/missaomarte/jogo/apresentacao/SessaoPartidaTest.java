@@ -30,7 +30,7 @@ class SessaoPartidaTest {
     private final RankingEmMemoria repo = new RankingEmMemoria();
 
     private SessaoPartida sessao(Missao missao, RankingRepository repositorio) {
-        Partida partida = new Partida("Ana", Dificuldade.MEDIO, missao, i -> new int[] { 0, 0 }, relogio);
+        Partida partida = new Partida("Ana", Dificuldade.MEDIO, missao, (i, nave) -> new int[] { 0, 0 }, relogio);
         return new SessaoPartida(partida, new ServicoRanking(repositorio, relogio));
     }
 

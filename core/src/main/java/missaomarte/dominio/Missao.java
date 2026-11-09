@@ -50,7 +50,7 @@ public class Missao {
 
     public void moverInimigos(MovimentoInimigo movimento) {
         for (Inimigo inimigo : inimigos) {
-            int[] passo = movimento.proximoPasso(inimigo);
+            int[] passo = movimento.proximoPasso(inimigo, nave.getPosicao());
             inimigo.tentarMover(passo[0], passo[1], limites);
         }
     }

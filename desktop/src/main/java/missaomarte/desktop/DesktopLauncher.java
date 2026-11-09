@@ -6,7 +6,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.util.Random;
 import missaomarte.aplicacao.GeradorMissao;
-import missaomarte.aplicacao.MovimentoAleatorio;
+import missaomarte.aplicacao.MovimentoPorDificuldade;
 import missaomarte.infra.RankingArquivo;
 import missaomarte.jogo.DependenciasJogo;
 import missaomarte.jogo.MissaoMarteGame;
@@ -23,7 +23,7 @@ public final class DesktopLauncher {
         Path arquivoRanking = Path.of(System.getProperty("user.home"), ".missao-marte", "ranking-local.txt");
         DependenciasJogo dependencias = new DependenciasJogo(
                 new GeradorMissao(random),
-                new MovimentoAleatorio(random),
+                new MovimentoPorDificuldade(random),
                 Clock.systemDefaultZone(),
                 () -> new RankingArquivo(arquivoRanking),
                 new ClienteHttp(ConfigServidor.resolver(

@@ -65,7 +65,7 @@ public class TelaMenu extends TelaBase {
         DependenciasJogo deps = jogo.getDependencias();
         Missao missao = deps.criadorMissao().gerar(estado.getDificuldade(), Limites.centrado(estado.getRaio()));
         Partida partida = new Partida(estado.pilotoDaPartida(jogo.getOnline().getNomeConta()), estado.getDificuldade(), missao,
-                deps.movimentoInimigo(), deps.relogio());
+                deps.movimentos().para(estado.getDificuldade()), deps.relogio());
         jogo.trocarTela(new TelaPartida(jogo, new SessaoPartida(partida, jogo.getRanking())));
     }
 

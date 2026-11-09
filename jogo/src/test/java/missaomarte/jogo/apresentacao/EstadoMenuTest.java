@@ -46,7 +46,11 @@ class EstadoMenuTest {
         m.proximaDificuldade();
         assertEquals(Dificuldade.DIFICIL, m.getDificuldade());
         m.proximaDificuldade();
+        assertEquals(Dificuldade.INSANO, m.getDificuldade());
+        m.proximaDificuldade();
         assertEquals(Dificuldade.FACIL, m.getDificuldade());
+        m.dificuldadeAnterior();
+        assertEquals(Dificuldade.INSANO, m.getDificuldade());
         m.dificuldadeAnterior();
         assertEquals(Dificuldade.DIFICIL, m.getDificuldade());
     }

@@ -45,7 +45,7 @@ class MissaoTest {
         missao.adicionarInimigo(inimigo);
 
         for (int i = 0; i < 10; i++) {
-            missao.moverInimigos(alvo -> new int[] { 1, 1 });
+            missao.moverInimigos((alvo, nave) -> new int[] { 1, 1 });
         }
         assertEquals(new Posicao(2, 2), inimigo.getPosicao());
     }
@@ -56,7 +56,7 @@ class MissaoTest {
         Inimigo inimigo = new Inimigo(new Posicao(0, 1));
         missao.adicionarInimigo(inimigo);
 
-        missao.moverInimigos(alvo -> new int[] { -1, 0 });
+        missao.moverInimigos((alvo, nave) -> new int[] { -1, 0 });
         assertEquals(new Posicao(-1, 1), inimigo.getPosicao());
     }
 }

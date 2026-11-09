@@ -7,7 +7,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.util.Random;
 import missaomarte.aplicacao.GeradorMissao;
-import missaomarte.aplicacao.MovimentoAleatorio;
+import missaomarte.aplicacao.MovimentoPorDificuldade;
 import missaomarte.aplicacao.ServicoRanking;
 import missaomarte.infra.RankingArquivo;
 
@@ -26,7 +26,7 @@ public final class Main {
                 new BufferedReader(new InputStreamReader(System.in, Charset.defaultCharset())),
                 System.out,
                 new GeradorMissao(random),
-                new MovimentoAleatorio(random),
+                new MovimentoPorDificuldade(random),
                 new ServicoRanking(new RankingArquivo(ARQUIVO_RANKING), relogio),
                 relogio);
         jogo.executar();

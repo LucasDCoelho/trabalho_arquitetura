@@ -11,9 +11,13 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
 import missaomarte.aplicacao.CriadorMissao;
+import missaomarte.aplicacao.EscolhaMovimento;
 import missaomarte.aplicacao.RegistroRanking;
 import missaomarte.aplicacao.ServicoRanking;
+import missaomarte.dominio.Dificuldade;
 import missaomarte.dominio.Missao;
 import missaomarte.dominio.Nave;
 import missaomarte.dominio.Posicao;
@@ -33,13 +37,20 @@ class JogoConsoleTest {
         return m;
     };
 
+    /** Inimigos parados; registra para qual dificuldade o movimento foi pedido. */
+    private final List<Dificuldade> movimentosPedidos = new ArrayList<>();
+    private final EscolhaMovimento escolha = dificuldade -> {
+        movimentosPedidos.add(dificuldade);
+        return (inimigo, nave) -> new int[] { 0, 0 };
+    };
+
     private String jogar(String entrada) {
         ByteArrayOutputStream saida = new ByteArrayOutputStream();
         new JogoConsole(
                 new BufferedReader(new StringReader(entrada)),
                 new PrintStream(saida, true, StandardCharsets.UTF_8),
                 missaoFixa,
-                inimigo -> new int[] { 0, 0 },
+                escolha,
                 new ServicoRanking(repo, relogio),
                 relogio).executar();
         return saida.toString(StandardCharsets.UTF_8);
@@ -96,5 +107,14 @@ class JogoConsoleTest {
 
         String pequeno = jogar("1\nAna\ndificil\n1\n\nq\n4\n");
         assertTrue(pequeno.contains("usando o tamanho mínimo (2)"));
+    }
+
+    @Test
+    void insanoPedeOMovimentoDaDificuldadeEscolhida() {
+        String saida = jogar("1\nAna\nInsano\n5\n\nq\n4\n");
+
+        assertTrue(saida.contains("(facil/medio/dificil/insano)"));
+        assertTrue(saida.contains("Iniciando missão na dificuldade INSANO..."));
+        assertEquals(List.of(Dificuldade.INSANO), movimentosPedidos);
     }
 }

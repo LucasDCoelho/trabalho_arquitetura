@@ -6,18 +6,27 @@ import java.text.Normalizer;
 public enum Dificuldade {
     FACIL(4, 2, 2, 30),
     MEDIO(5, 2, 2, 20),
-    DIFICIL(6, 3, 3, 15);
+    DIFICIL(6, 3, 3, 15),
+    /** Mesmos números do DIFÍCIL, mas os inimigos perseguem a nave. */
+    INSANO(6, 3, 3, 15, true);
 
     private final int passageiros;
     private final int asteroides;
     private final int inimigos;
     private final int pontuacaoInicial;
+    private final boolean inimigosCacam;
 
     Dificuldade(int passageiros, int asteroides, int inimigos, int pontuacaoInicial) {
+        this(passageiros, asteroides, inimigos, pontuacaoInicial, false);
+    }
+
+    Dificuldade(int passageiros, int asteroides, int inimigos, int pontuacaoInicial,
+                boolean inimigosCacam) {
         this.passageiros = passageiros;
         this.asteroides = asteroides;
         this.inimigos = inimigos;
         this.pontuacaoInicial = pontuacaoInicial;
+        this.inimigosCacam = inimigosCacam;
     }
 
     public int passageiros() {
@@ -36,6 +45,11 @@ public enum Dificuldade {
         return pontuacaoInicial;
     }
 
+    /** true quando os inimigos perseguem a nave em vez de andar ao acaso. */
+    public boolean inimigosCacam() {
+        return inimigosCacam;
+    }
+
     public int totalEntidades() {
         return passageiros + asteroides + inimigos;
     }
@@ -50,6 +64,7 @@ public enum Dificuldade {
         return switch (normalizado) {
             case "facil" -> FACIL;
             case "dificil" -> DIFICIL;
+            case "insano" -> INSANO;
             default -> MEDIO;
         };
     }

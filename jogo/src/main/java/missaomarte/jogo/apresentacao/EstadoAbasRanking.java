@@ -5,7 +5,6 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
-import missaomarte.dominio.Dificuldade;
 import missaomarte.dominio.partida.EstadoPartida;
 import missaomarte.jogo.rede.ApiException;
 import missaomarte.jogo.rede.EntradaRankingGlobal;
@@ -87,26 +86,18 @@ public class EstadoAbasRanking {
 
     private String linha(EntradaRankingGlobal e) {
         return String.format(Locale.ROOT, "%d. %s  ·  %d pts  ·  %s  ·  %d pass.  ·  %ds  ·  %s",
-                e.posicao(), TextoTela.paraFonte(e.piloto(), TAMANHO_MAX_PILOTO), e.pontuacao(), nome(e.dificuldade()),
+                e.posicao(), TextoTela.paraFonte(e.piloto(), TAMANHO_MAX_PILOTO), e.pontuacao(), TextoTela.nome(e.dificuldade()),
                 e.passageirosResgatados(), e.tempoSegundos(), data(e.registradaEm()));
     }
 
     private String linha(PartidaHistorico p) {
         return String.format(Locale.ROOT, "%s  ·  %s  ·  %d pts  ·  %s  ·  %d pass.  ·  %d mov.  ·  %ds",
-                data(p.registradaEm()), nome(p.estado()), p.pontuacao(), nome(p.dificuldade()),
+                data(p.registradaEm()), nome(p.estado()), p.pontuacao(), TextoTela.nome(p.dificuldade()),
                 p.passageirosResgatados(), p.movimentos(), p.tempoSegundos());
     }
 
     private String data(Instant instante) {
         return formatoData.format(instante);
-    }
-
-    private static String nome(Dificuldade d) {
-        return switch (d) {
-            case FACIL -> "Fácil";
-            case MEDIO -> "Médio";
-            case DIFICIL -> "Difícil";
-        };
     }
 
     private static String nome(EstadoPartida e) {

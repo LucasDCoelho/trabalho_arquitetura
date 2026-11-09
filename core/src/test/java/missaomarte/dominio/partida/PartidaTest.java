@@ -27,7 +27,7 @@ import org.junit.jupiter.api.Test;
 
 /** Regras de turno testadas sem console, sem janela e sem aleatoriedade. */
 class PartidaTest {
-    private static final MovimentoInimigo PARADO = inimigo -> new int[] { 0, 0 };
+    private static final MovimentoInimigo PARADO = (inimigo, nave) -> new int[] { 0, 0 };
 
     private RelogioManual relogio;
     private Missao missao;
@@ -129,7 +129,7 @@ class PartidaTest {
     void inimigoQueChegaNaNaveConta() {
         missao.adicionarPassageiro(new Professor("P", new Posicao(3, 3)));
         missao.adicionarInimigo(new Inimigo(new Posicao(1, 0)));
-        Partida partida = new Partida("Ana", Dificuldade.MEDIO, missao, i -> new int[] { -1, 0 }, relogio);
+        Partida partida = new Partida("Ana", Dificuldade.MEDIO, missao, (i, nave) -> new int[] { -1, 0 }, relogio);
 
         ResultadoTurno r = partida.executar(Comando.EMBARCAR);
 
@@ -197,7 +197,7 @@ class PartidaTest {
         missao.adicionarPassageiro(new Professor("P", new Posicao(3, 3)));
         Inimigo inimigo = new Inimigo(new Posicao(1, 0));
         missao.adicionarInimigo(inimigo);
-        Partida partida = new Partida("Ana", Dificuldade.MEDIO, missao, i -> new int[] { -1, 0 }, relogio);
+        Partida partida = new Partida("Ana", Dificuldade.MEDIO, missao, (i, nave) -> new int[] { -1, 0 }, relogio);
 
         ResultadoTurno r = partida.executar(Comando.ABORTAR);
 

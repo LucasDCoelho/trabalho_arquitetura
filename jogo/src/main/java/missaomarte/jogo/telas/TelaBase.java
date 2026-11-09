@@ -17,6 +17,7 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import missaomarte.dominio.Dificuldade;
 import missaomarte.jogo.MissaoMarteGame;
+import missaomarte.jogo.apresentacao.TextoTela;
 import missaomarte.jogo.recursos.Recursos;
 
 /**
@@ -103,10 +104,6 @@ abstract class TelaBase extends ScreenAdapter {
     }
 
     protected static String nome(Dificuldade d) {
-        return switch (d) {
-            case FACIL -> "Fácil";
-            case MEDIO -> "Médio";
-            case DIFICIL -> "Difícil";
-        };
+        return TextoTela.nome(d);
     }
 }

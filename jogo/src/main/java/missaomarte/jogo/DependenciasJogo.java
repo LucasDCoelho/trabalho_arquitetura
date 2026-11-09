@@ -3,8 +3,8 @@ package missaomarte.jogo;
 import java.time.Clock;
 import java.util.function.Supplier;
 import missaomarte.aplicacao.CriadorMissao;
+import missaomarte.aplicacao.EscolhaMovimento;
 import missaomarte.aplicacao.RankingRepository;
-import missaomarte.dominio.MovimentoInimigo;
 import missaomarte.jogo.rede.ClienteApi;
 
 /**
@@ -16,7 +16,7 @@ import missaomarte.jogo.rede.ClienteApi;
  */
 public record DependenciasJogo(
         CriadorMissao criadorMissao,
-        MovimentoInimigo movimentoInimigo,
+        EscolhaMovimento movimentos,
         Clock relogio,
         Supplier<RankingRepository> ranking,
         ClienteApi clienteApi) {

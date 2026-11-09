@@ -9,6 +9,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 import missaomarte.aplicacao.CriadorMissao;
+import missaomarte.aplicacao.EscolhaMovimento;
 import missaomarte.aplicacao.GeradorMissao;
 import missaomarte.aplicacao.RankingIndisponivelException;
 import missaomarte.aplicacao.RegistroRanking;
@@ -16,7 +17,6 @@ import missaomarte.aplicacao.ServicoRanking;
 import missaomarte.dominio.Dificuldade;
 import missaomarte.dominio.Limites;
 import missaomarte.dominio.Missao;
-import missaomarte.dominio.MovimentoInimigo;
 import missaomarte.dominio.Nave;
 import missaomarte.dominio.Passageiro;
 import missaomarte.dominio.partida.Comando;
@@ -37,17 +37,17 @@ public class JogoConsole {
     private final BufferedReader in;
     private final PrintStream out;
     private final CriadorMissao gerador;
-    private final MovimentoInimigo movimentoInimigo;
+    private final EscolhaMovimento movimentos;
     private final ServicoRanking ranking;
     private final Clock relogio;
     private final MapaConsole mapa;
 
     public JogoConsole(BufferedReader in, PrintStream out, CriadorMissao gerador,
-                       MovimentoInimigo movimentoInimigo, ServicoRanking ranking, Clock relogio) {
+                       EscolhaMovimento movimentos, ServicoRanking ranking, Clock relogio) {
         this.in = in;
         this.out = out;
         this.gerador = gerador;
-        this.movimentoInimigo = movimentoInimigo;
+        this.movimentos = movimentos;
         this.ranking = ranking;
         this.relogio = relogio;
         this.mapa = new MapaConsole(out);
@@ -94,14 +94,15 @@ public class JogoConsole {
             piloto = PILOTO_PADRAO;
         }
         Dificuldade dificuldade = Dificuldade.deTexto(
-                lerLinha("Escolha a Dificuldade (facil/medio/dificil): ").orElse("medio"));
+                lerLinha("Escolha a Dificuldade (facil/medio/dificil/insano): ").orElse("medio"));
         int raio = lerRaio(dificuldade);
 
         out.println("\nIniciando missão na dificuldade " + dificuldade + "...");
         lerLinha("Pressione Enter para decolar!");
 
         Missao missao = gerador.gerar(dificuldade, Limites.centrado(raio));
-        Partida partida = new Partida(piloto, dificuldade, missao, movimentoInimigo, relogio);
+        Partida partida = new Partida(piloto, dificuldade, missao,
+                movimentos.para(dificuldade), relogio);
 
         while (!partida.getEstado().encerrada()) {
             mapa.desenhar(partida);

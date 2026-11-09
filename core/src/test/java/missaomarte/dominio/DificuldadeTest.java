@@ -1,6 +1,8 @@
 package missaomarte.dominio;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -30,5 +32,25 @@ class DificuldadeTest {
         assertEquals(Dificuldade.MEDIO, Dificuldade.deTexto("medio"));
         assertEquals(Dificuldade.MEDIO, Dificuldade.deTexto("qualquer coisa"));
         assertEquals(Dificuldade.MEDIO, Dificuldade.deTexto(null));
+    }
+
+    @Test
+    void insanoTemOsNumerosDoDificilEConverteDeTexto() {
+        assertEquals(6, Dificuldade.INSANO.passageiros());
+        assertEquals(3, Dificuldade.INSANO.asteroides());
+        assertEquals(3, Dificuldade.INSANO.inimigos());
+        assertEquals(15, Dificuldade.INSANO.pontuacaoInicial());
+
+        assertEquals(Dificuldade.INSANO, Dificuldade.deTexto("insano"));
+        assertEquals(Dificuldade.INSANO, Dificuldade.deTexto("Insano"));
+        assertEquals(Dificuldade.INSANO, Dificuldade.deTexto(" INSANO "));
+    }
+
+    @Test
+    void soNoInsanoOsInimigosCacam() {
+        assertTrue(Dificuldade.INSANO.inimigosCacam());
+        assertFalse(Dificuldade.FACIL.inimigosCacam());
+        assertFalse(Dificuldade.MEDIO.inimigosCacam());
+        assertFalse(Dificuldade.DIFICIL.inimigosCacam());
     }
 }
