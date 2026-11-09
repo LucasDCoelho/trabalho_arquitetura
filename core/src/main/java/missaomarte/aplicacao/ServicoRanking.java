@@ -2,9 +2,11 @@ package missaomarte.aplicacao;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import missaomarte.dominio.partida.EstadoPartida;
 import missaomarte.dominio.partida.ResumoPartida;
 
@@ -36,7 +38,8 @@ public class ServicoRanking {
         return repositorio.listar().stream()
                 .sorted(Comparator.comparingInt(RegistroRanking::pontuacao).reversed())
                 .limit(n)
-                .toList();
+                // Stream.toList() (Java 16) não existe no Android antes da API 34 e não tem backport.
+                .collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 
     public List<RegistroRanking> top() {

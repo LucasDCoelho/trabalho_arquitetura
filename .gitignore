@@ -7,6 +7,13 @@ out/
 build/
 !gradle/wrapper/gradle-wrapper.jar
 
+# Android (sdk.dir é da máquina; natives do libGDX são extraídos em android/build/gdx-natives)
+local.properties
+android/build/
+android/libs/
+*.apk
+*.aab
+
 # Arquivos gerados pelo jogo
 ranking.json
 ranking-solid-exercicio10.json

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A camada da frente tem 108dp; a área segura é o círculo central de 66dp, por isso o recuo. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:inset="28%">
+    <!-- Pixel art: sem filtro, para não borrar ao ampliar. -->
+    <bitmap
+        android:filter="false"
+        android:gravity="fill"
+        android:src="@drawable/icone_nave" />
+</inset>

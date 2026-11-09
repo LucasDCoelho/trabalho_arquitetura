@@ -3,8 +3,11 @@ package missaomarte.jogo.apresentacao;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import missaomarte.dominio.partida.EstadoPartida;
 import missaomarte.jogo.rede.ApiException;
 import missaomarte.jogo.rede.EntradaRankingGlobal;
@@ -55,14 +58,14 @@ public class EstadoAbasRanking {
 
     public void receberGlobal(int requisicao, List<EntradaRankingGlobal> entradas) {
         if (requisicao == requisicaoAtual) {
-            definir(Situacao.LISTA, entradas.stream().map(this::linha).toList(),
+            definir(Situacao.LISTA, formatar(entradas, this::linha),
                     entradas.isEmpty() ? "Nenhuma vitória registrada ainda." : "");
         }
     }
 
     public void receberMinhas(int requisicao, List<PartidaHistorico> partidas) {
         if (requisicao == requisicaoAtual) {
-            definir(Situacao.LISTA, partidas.stream().map(this::linha).toList(),
+            definir(Situacao.LISTA, formatar(partidas, this::linha),
                     partidas.isEmpty() ? "Você ainda não tem partidas enviadas." : "");
         }
     }
@@ -76,6 +79,12 @@ public class EstadoAbasRanking {
         } else {
             definir(Situacao.ERRO, List.of(), TextoTela.mensagem(erro.getMessage()));
         }
+    }
+
+    /** Lista imutável, como Stream.toList() — que não existe no Android antes da API 34 e não tem backport. */
+    private static <T> List<String> formatar(List<T> itens, Function<T, String> linha) {
+        return itens.stream().map(linha)
+                .collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 
     private void definir(Situacao novaSituacao, List<String> novasLinhas, String novaMensagem) {

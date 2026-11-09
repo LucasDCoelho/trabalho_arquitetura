@@ -1,7 +1,19 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    plugins {
+        id 'com.android.application' version '9.2.1'
+    }
+}
+
 rootProject.name = 'missao-marte-unifor'
 
 include 'core'     // regras do jogo (Java puro)
 include 'console'  // adaptador de texto
 include 'jogo'     // cliente libGDX compartilhado (telas, recursos) — reusado por desktop e Android
 include 'desktop'  // launcher LWJGL3
+include 'android'  // launcher Android (AGP); precisa do Android SDK: sdk.dir em local.properties ou ANDROID_HOME
 include 'servidor' // API REST Spring Boot — independente do cliente

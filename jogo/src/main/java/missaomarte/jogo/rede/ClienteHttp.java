@@ -158,7 +158,8 @@ public final class ClienteHttp implements ClienteApi {
                     throw new IOException("Resposta grande demais");
                 }
             }
-            return bytes.toString(StandardCharsets.UTF_8);
+            // Não usar bytes.toString(Charset) (Java 10): no Android só existe a partir da API 33.
+            return new String(bytes.toByteArray(), StandardCharsets.UTF_8);
         }
     }
 

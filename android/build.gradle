@@ -1,0 +1,85 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Endereço do servidor do ranking online, fixado no APK (BuildConfig.SERVIDOR_URL).
+// Troque com -Pmissaomarte.servidor=http://host:porta. O padrão 10.0.2.2 é o "localhost" do PC visto do emulador.
+// Mesma normalização de ConfigServidor.resolver: espaços e barras finais saem; vazio vira o padrão.
+def servidorPadrao = 'http://10.0.2.2:8080'
+def servidorUrl = (providers.gradleProperty('missaomarte.servidor').getOrElse('') ?: '').trim()
+while (servidorUrl.endsWith('/')) {
+    servidorUrl = servidorUrl.substring(0, servidorUrl.length() - 1)
+}
+if (servidorUrl.isEmpty()) {
+    servidorUrl = servidorPadrao
+}
+
+// ABIs com bibliotecas nativas do libGDX empacotadas no APK.
+def abis = ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64']
+def pastaNativos = layout.buildDirectory.dir('gdx-natives')
+
+configurations {
+    natives
+}
+
+android {
+    namespace = 'br.unifor.missaomarte'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = 'br.unifor.missaomarte'
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 1
+        versionName = '0.1.0'
+        buildConfigField 'String', 'SERVIDOR_URL', "\"${servidorUrl}\""
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+        // core/jogo usam APIs do Java 11+ e java.nio.file; o desugaring cobre o que o minSdk 26 não tem.
+        coreLibraryDesugaringEnabled = true
+    }
+
+    sourceSets {
+        main {
+            // Os assets ficam na raiz do repositório e são compartilhados com o desktop (sem cópia).
+            assets.srcDirs = [rootProject.file('assets')]
+            jniLibs.srcDirs = [pastaNativos.get().asFile]
+        }
+    }
+}
+
+dependencies {
+    implementation project(':jogo')
+    implementation "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.5'
+
+    abis.each { abi ->
+        natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-$abi"
+    }
+}
+
+// Extrai os .so dos jars de natives para build/gdx-natives/<abi>/ (padrão do template libGDX).
+def copiarNativos = tasks.register('copiarNativosAndroid', Sync) {
+    description = 'Copia as bibliotecas nativas do libGDX para a pasta jniLibs.'
+    into pastaNativos
+    abis.each { abi ->
+        into(abi) {
+            // Via elements (provider): a configuração só é resolvida na execução da task.
+            from(configurations.natives.elements.map { arquivos ->
+                arquivos.findAll { it.asFile.name.endsWith("natives-${abi}.jar") }.collect { zipTree(it) }
+            })
+            include '*.so'
+        }
+    }
+}
+
+tasks.matching { it.name.contains('merge') && it.name.contains('JniLibFolders') }.configureEach {
+    dependsOn copiarNativos
+}
