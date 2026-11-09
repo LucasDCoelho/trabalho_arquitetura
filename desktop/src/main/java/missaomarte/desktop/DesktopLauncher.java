@@ -27,7 +27,8 @@ public final class DesktopLauncher {
                 Clock.systemDefaultZone(),
                 () -> new RankingArquivo(arquivoRanking),
                 new ClienteHttp(ConfigServidor.resolver(
-                        System.getProperty("missaomarte.servidor"), System.getenv("MISSAO_MARTE_SERVIDOR"))));
+                        System.getProperty("missaomarte.servidor"), System.getenv("MISSAO_MARTE_SERVIDOR"))),
+                false);
 
         Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
         config.setTitle("Missão Marte Unifor");

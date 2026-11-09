@@ -13,11 +13,13 @@ import missaomarte.jogo.rede.ClienteApi;
  *
  * @param ranking criado de forma preguiçosa, depois que o libGDX inicializa (o caminho pode depender da plataforma)
  * @param clienteApi acesso ao servidor do ranking online
+ * @param controlesNaTela desenha botões de toque (Android); no desktop o teclado basta
  */
 public record DependenciasJogo(
         CriadorMissao criadorMissao,
         EscolhaMovimento movimentos,
         Clock relogio,
         Supplier<RankingRepository> ranking,
-        ClienteApi clienteApi) {
+        ClienteApi clienteApi,
+        boolean controlesNaTela) {
 }
