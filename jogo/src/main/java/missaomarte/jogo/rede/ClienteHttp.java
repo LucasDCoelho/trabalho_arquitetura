@@ -15,6 +15,7 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Function;
 import missaomarte.dominio.Dificuldade;
 import missaomarte.dominio.partida.EstadoPartida;
@@ -36,7 +37,8 @@ public final class ClienteHttp implements ClienteApi {
         // Sem isto, o HttpURLConnection do JDK reenvia sozinho um POST quando a conexão fecha sem resposta,
         // o que duplica partida ou dá "nome em uso" falso no cadastro. A propriedade é lida uma única vez,
         // quando a classe interna do JDK carrega, e vale para a JVM inteira.
-        // No Android ela não tem efeito (outra implementação de HTTP): reavaliar na Sprint 4.
+        // No Android ela não tem efeito (outra implementação de HTTP); lá quem protege o envio da partida
+        // é o cabeçalho Idempotency-Key (ver registrarPartida).
         System.setProperty("sun.net.http.retryPost", "false");
     }
 
@@ -66,7 +68,10 @@ public final class ClienteHttp implements ClienteApi {
         if (resumo.estado() == EstadoPartida.EM_ANDAMENTO) {
             throw new ApiException(ApiException.Tipo.RECUSADO, "Partida em andamento não pode ser enviada.");
         }
-        objetoJson(pedir("POST", "/api/v1/partidas", token, novaPartida(resumo)));
+        // Uma chave por envio: se o transporte reenviar o POST sozinho (o HTTP do Android faz isso),
+        // a cópia leva a mesma chave e o servidor devolve a partida já gravada em vez de duplicar.
+        String chave = UUID.randomUUID().toString();
+        objetoJson(pedir("POST", "/api/v1/partidas", token, novaPartida(resumo), chave));
     }
 
     @Override
@@ -89,6 +94,10 @@ public final class ClienteHttp implements ClienteApi {
 
     /** Faz o pedido e devolve o corpo de uma resposta 2xx; qualquer outra coisa vira {@link ApiException}. */
     private String pedir(String metodo, String caminho, String token, String corpo) {
+        return pedir(metodo, caminho, token, corpo, null);
+    }
+
+    private String pedir(String metodo, String caminho, String token, String corpo, String chaveIdempotencia) {
         int status;
         String resposta;
         HttpURLConnection conexao = null;
@@ -103,6 +112,9 @@ public final class ClienteHttp implements ClienteApi {
             conexao.setRequestProperty("Accept", "application/json, application/problem+json");
             if (token != null) {
                 conexao.setRequestProperty("Authorization", "Bearer " + token);
+            }
+            if (chaveIdempotencia != null) {
+                conexao.setRequestProperty("Idempotency-Key", chaveIdempotencia);
             }
             if (corpo != null) {
                 // Sem modo de streaming: com ele, um 401 vira HttpRetryException e o corpo do erro se perde.

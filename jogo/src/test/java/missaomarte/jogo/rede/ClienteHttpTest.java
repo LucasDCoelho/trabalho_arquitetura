@@ -2,6 +2,7 @@ package missaomarte.jogo.rede;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -37,6 +38,7 @@ class ClienteHttpTest {
     private volatile String autorizacaoRecebida;
     private volatile String tipoRecebido;
     private volatile String corpoRecebido;
+    private volatile String chaveRecebida;
 
     private volatile int statusResposta = 200;
     private volatile String tipoResposta = "application/json";
@@ -61,6 +63,7 @@ class ClienteHttpTest {
         caminhoRecebido = troca.getRequestURI().toString();
         autorizacaoRecebida = troca.getRequestHeaders().getFirst("Authorization");
         tipoRecebido = troca.getRequestHeaders().getFirst("Content-Type");
+        chaveRecebida = troca.getRequestHeaders().getFirst("Idempotency-Key");
         corpoRecebido = new String(troca.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
         if (desafioAutenticacao != null) {
             troca.getResponseHeaders().add("WWW-Authenticate", desafioAutenticacao);
@@ -158,6 +161,29 @@ class ClienteHttpTest {
         assertEquals(34, corpo.getInt("movimentos"));
         assertEquals(5, corpo.getInt("passageirosResgatados"));
         assertEquals(678L, corpo.getLong("tempoSegundos"));
+    }
+
+    @Test
+    void cadaEnvioDePartidaLevaUmaChaveDeIdempotenciaNova() {
+        responderCom(201, "application/json", "{\"id\":1}");
+
+        cliente.registrarPartida("tok-123", resumo(EstadoPartida.VITORIA));
+        String primeira = chaveRecebida;
+        cliente.registrarPartida("tok-123", resumo(EstadoPartida.VITORIA));
+
+        assertEquals(primeira, java.util.UUID.fromString(primeira).toString(), "UUID canônico");
+        assertNotEquals(primeira, chaveRecebida, "envios distintos não podem colidir");
+    }
+
+    @Test
+    void outrasRotasNaoMandamChaveDeIdempotencia() {
+        responderCom(200, "application/json", SESSAO);
+        cliente.entrar("Ana", "segredo123");
+        assertNull(chaveRecebida);
+
+        responderCom(200, "application/json", "{\"itens\":[]}");
+        cliente.ranking(10);
+        assertNull(chaveRecebida);
     }
 
     @Test
