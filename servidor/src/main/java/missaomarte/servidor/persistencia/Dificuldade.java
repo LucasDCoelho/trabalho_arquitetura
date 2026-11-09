@@ -1,3 +1,3 @@
 package missaomarte.servidor.persistencia;
 
-public enum Dificuldade { FACIL, MEDIO, DIFICIL }
+public enum Dificuldade { FACIL, MEDIO, DIFICIL, INSANO }

@@ -19,7 +19,7 @@ import missaomarte.servidor.persistencia.PartidaRepositorio;
 import missaomarte.servidor.persistencia.SessaoTokenRepositorio;
 import missaomarte.servidor.persistencia.UsuarioRepositorio;
 
-@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:testes;DB_CLOSE_DELAY=-1")
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:testes;DB_CLOSE_DELAY=-1;MODE=PostgreSQL")
 @AutoConfigureMockMvc
 @Import(TesteBase.ConfiguracaoRelogio.class)
 abstract class TesteBase {

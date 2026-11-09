@@ -47,6 +47,19 @@ class RankingTest extends TesteBase {
     }
 
     @Test
+    void aceitaPartidaInsanoEFiltraRankingPorInsano() throws Exception {
+        String ana = cadastrar("Ana");
+        registrar(ana, "FACIL", "VITORIA", 900, 10);
+        registrar(ana, "INSANO", "VITORIA", 50, 10);
+
+        mvc.perform(get("/api/v1/ranking").param("dificuldade", "INSANO"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.itens.length()").value(1))
+                .andExpect(jsonPath("$.itens[0].dificuldade").value("INSANO"))
+                .andExpect(jsonPath("$.itens[0].pontuacao").value(50));
+    }
+
+    @Test
     void desempataPorIdQuandoTudoMaisEIgual() throws Exception {
         String ana = cadastrar("Ana");
         String beto = cadastrar("Beto");

@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import missaomarte.servidor.aplicacao.ServicoPartida;
 import missaomarte.servidor.aplicacao.UsuarioAutenticado;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,10 +17,15 @@ public class PartidaController {
         this.servico = servico;
     }
 
+    /** 201 na primeira vez; 200 com a partida original quando a mesma Idempotency-Key é repetida. */
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public PartidaResposta registrar(UsuarioAutenticado autor, @Valid @RequestBody NovaPartidaRequisicao corpo) {
-        return PartidaResposta.de(servico.registrar(autor, corpo.paraDados()));
+    public ResponseEntity<PartidaResposta> registrar(
+            UsuarioAutenticado autor,
+            @RequestHeader(name = ServicoPartida.CABECALHO_IDEMPOTENCIA, required = false) String chave,
+            @Valid @RequestBody NovaPartidaRequisicao corpo) {
+        var registro = servico.registrar(autor, corpo.paraDados(), chave);
+        return ResponseEntity.status(registro.criada() ? HttpStatus.CREATED : HttpStatus.OK)
+                .body(PartidaResposta.de(registro.partida()));
     }
 
     @GetMapping("/minhas")

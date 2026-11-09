@@ -69,6 +69,13 @@ paths:
     post:
       tags: [Partidas]
       summary: Registra uma partida encerrada do usuário autenticado
+      description: |
+        Idempotente quando o cabeçalho opcional `Idempotency-Key` (UUID) é enviado: repetir a mesma chave
+        do mesmo usuário devolve 200 com a partida já gravada (mesmo id), sem gravar outra, mesmo que o corpo
+        seja diferente. Usuários diferentes podem usar a mesma chave. Chave que não seja UUID resulta em 400
+        (DADOS_INVALIDOS, erro no campo `Idempotency-Key`).
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -77,6 +84,11 @@ paths:
       responses:
         '201':
           description: Partida registrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Partida' }
+        '200':
+          description: Chave de idempotência já usada pelo usuário; devolve a partida originalmente gravada
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Partida' }
@@ -136,6 +148,12 @@ components:
       scheme: bearer
       description: Token opaco devolvido por cadastro/login. Validade padrão de 7 dias.
   parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: UUID gerado pelo cliente para tornar o registro seguro contra reenvio.
+      schema: { type: string, format: uuid }
     Limite:
       name: limite
       in: query
@@ -155,7 +173,7 @@ components:
   schemas:
     Dificuldade:
       type: string
-      enum: [FACIL, MEDIO, DIFICIL]
+      enum: [FACIL, MEDIO, DIFICIL, INSANO]
     EstadoFinal:
       type: string
       description: Mesmos nomes do motor, sem EM_ANDAMENTO.

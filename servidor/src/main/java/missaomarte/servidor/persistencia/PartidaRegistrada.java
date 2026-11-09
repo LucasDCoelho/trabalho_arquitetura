@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "partidas")
+@Table(name = "partidas", uniqueConstraints = @UniqueConstraint(name = "uk_partidas_usuario_chave", columnNames = {"usuario_id", "chave_idempotencia"}))
 public class PartidaRegistrada {
 
     @Id
@@ -38,11 +38,21 @@ public class PartidaRegistrada {
     @Column(name = "registrada_em", nullable = false)
     private Instant registradaEm;
 
+    @Column(name = "chave_idempotencia", length = 36)
+    private String chaveIdempotencia;
+
     protected PartidaRegistrada() {
     }
 
     public PartidaRegistrada(Usuario usuario, Dificuldade dificuldade, EstadoFinal estado, int pontuacao,
                              int movimentos, int passageirosResgatados, long tempoSegundos, Instant registradaEm) {
+        this(usuario, dificuldade, estado, pontuacao, movimentos, passageirosResgatados, tempoSegundos,
+                registradaEm, null);
+    }
+
+    public PartidaRegistrada(Usuario usuario, Dificuldade dificuldade, EstadoFinal estado, int pontuacao,
+                             int movimentos, int passageirosResgatados, long tempoSegundos, Instant registradaEm,
+                             String chaveIdempotencia) {
         this.usuario = usuario;
         this.dificuldade = dificuldade;
         this.estado = estado;
@@ -51,6 +61,7 @@ public class PartidaRegistrada {
         this.passageirosResgatados = passageirosResgatados;
         this.tempoSegundos = tempoSegundos;
         this.registradaEm = registradaEm;
+        this.chaveIdempotencia = chaveIdempotencia;
     }
 
     public Long getId() { return id; }
@@ -62,4 +73,5 @@ public class PartidaRegistrada {
     public int getPassageirosResgatados() { return passageirosResgatados; }
     public long getTempoSegundos() { return tempoSegundos; }
     public Instant getRegistradaEm() { return registradaEm; }
+    public String getChaveIdempotencia() { return chaveIdempotencia; }
 }

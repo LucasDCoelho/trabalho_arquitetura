@@ -1,0 +1,22 @@
+# Fora do contexto de build do Docker
+.git
+.gitignore
+.claude
+.specs
+.idea
+.vscode
+.gradle
+**/build
+**/out
+**/data
+android
+assets
+docs
+ferramentas
+src
+*.pdf
+*.jpeg
+*.md
+.env
+docker-compose.yml
+Dockerfile

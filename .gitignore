@@ -13,6 +13,9 @@ ranking-solid-exercicio10.json
 ranking-local.txt
 servidor/data/
 
+# Credenciais locais do docker compose
+.env
+
 # IDEs e editores
 .idea/
 .vscode/
