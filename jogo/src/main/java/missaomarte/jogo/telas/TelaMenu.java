@@ -35,8 +35,13 @@ public class TelaMenu extends TelaBase {
                     case Keys.RIGHT -> estado.proximaDificuldade();
                     case Keys.UP -> estado.aumentarMapa();
                     case Keys.DOWN -> estado.diminuirMapa();
-                    case Keys.BACKSPACE -> estado.apagar();
+                    case Keys.BACKSPACE -> {
+                        if (!jogo.getOnline().estaConectado()) {
+                            estado.apagar();
+                        }
+                    }
                     case Keys.F1 -> jogo.trocarTela(new TelaRanking(jogo));
+                    case Keys.F2 -> jogo.trocarTela(new TelaConta(jogo));
                     case Keys.ESCAPE -> Gdx.app.exit();
                     default -> {
                         return false;
@@ -47,7 +52,10 @@ public class TelaMenu extends TelaBase {
 
             @Override
             public boolean keyTyped(char caractere) {
-                estado.digitar(caractere);
+                // Conectado, o piloto é a conta: o nome digitado fica guardado para o modo convidado.
+                if (!jogo.getOnline().estaConectado()) {
+                    estado.digitar(caractere);
+                }
                 return true;
             }
         };
@@ -56,7 +64,7 @@ public class TelaMenu extends TelaBase {
     private void iniciarPartida() {
         DependenciasJogo deps = jogo.getDependencias();
         Missao missao = deps.criadorMissao().gerar(estado.getDificuldade(), Limites.centrado(estado.getRaio()));
-        Partida partida = new Partida(estado.nomeDoPiloto(), estado.getDificuldade(), missao,
+        Partida partida = new Partida(estado.pilotoDaPartida(jogo.getOnline().getNomeConta()), estado.getDificuldade(), missao,
                 deps.movimentoInimigo(), deps.relogio());
         jogo.trocarTela(new TelaPartida(jogo, new SessaoPartida(partida, jogo.getRanking())));
     }
@@ -73,7 +81,11 @@ public class TelaMenu extends TelaBase {
         textoCentralizado(recursos.fonteTitulo(), "MISSÃO MARTE UNIFOR", 610, AMARELO);
         textoCentralizado(recursos.fonteTexto(), "Pilote a nave, resgate os passageiros e volte à plataforma.", 550, CINZA);
 
-        textoCentralizado(recursos.fonteTexto(), "Piloto:  " + estado.getNomeDigitado() + cursor, 450, Color.WHITE);
+        String conta = jogo.getOnline().getNomeConta();
+        textoCentralizado(recursos.fonteTexto(), conta != null ? "Conectado como " + conta : "Modo convidado", 500,
+                conta != null ? VERDE : CINZA);
+        textoCentralizado(recursos.fonteTexto(),
+                conta != null ? "Piloto:  " + conta : "Piloto:  " + estado.getNomeDigitado() + cursor, 450, Color.WHITE);
         textoCentralizado(recursos.fonteTexto(), "Dificuldade:  <  " + nome(d) + "  >", 390, Color.WHITE);
         textoCentralizado(recursos.fonteTexto(), String.format("%d passageiros · %d asteroides · %d inimigos · %d pontos iniciais",
                 d.passageiros(), d.asteroides(), d.inimigos(), d.pontuacaoInicial()), 360, CINZA);
@@ -82,7 +94,7 @@ public class TelaMenu extends TelaBase {
         textoCentralizado(recursos.fonteTexto(), "ENTER jogar", 200, VERDE);
         textoCentralizado(recursos.fonteTexto(),
                 "Digite o nome  ·  Setas esq/dir: dificuldade  ·  Setas cima/baixo: tamanho", 150, CINZA);
-        textoCentralizado(recursos.fonteTexto(), "F1 ranking  ·  ESC sair", 120, CINZA);
+        textoCentralizado(recursos.fonteTexto(), "F1 ranking  ·  F2 conta  ·  ESC sair", 120, CINZA);
         batch.end();
     }
 }

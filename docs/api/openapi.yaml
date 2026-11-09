@@ -1,0 +1,250 @@
+openapi: 3.0.3
+info:
+  title: Missão Marte Unifor — API de ranking
+  version: 1.0.0
+  description: >
+    Contrato entre o cliente libGDX (módulo jogo) e o servidor (módulo servidor).
+    Os dois módulos não compartilham código: este arquivo é a única fonte de verdade.
+    A autoria da partida vem sempre do token, nunca do corpo da requisição.
+servers:
+  - url: http://localhost:8080
+    description: Desenvolvimento local
+tags:
+  - name: Autenticação
+  - name: Partidas
+  - name: Ranking
+paths:
+  /api/v1/auth/cadastro:
+    post:
+      tags: [Autenticação]
+      summary: Cria um usuário e já abre uma sessão
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credenciais' }
+      responses:
+        '201':
+          description: Usuário criado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sessao' }
+        '400': { $ref: '#/components/responses/DadosInvalidos' }
+        '409':
+          description: 'Nome já usado (ignora maiúsculas/minúsculas). codigo = NOME_EM_USO'
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Erro' }
+  /api/v1/auth/login:
+    post:
+      tags: [Autenticação]
+      summary: Abre uma sessão
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credenciais' }
+      responses:
+        '200':
+          description: Sessão aberta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sessao' }
+        '400': { $ref: '#/components/responses/DadosInvalidos' }
+        '401':
+          description: 'Nome ou senha incorretos, sem revelar qual. codigo = CREDENCIAIS_INVALIDAS'
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Erro' }
+  /api/v1/auth/logout:
+    post:
+      tags: [Autenticação]
+      summary: Revoga o token usado na requisição
+      responses:
+        '204': { description: Sessão encerrada }
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
+  /api/v1/partidas:
+    post:
+      tags: [Partidas]
+      summary: Registra uma partida encerrada do usuário autenticado
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NovaPartida' }
+      responses:
+        '201':
+          description: Partida registrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Partida' }
+        '400': { $ref: '#/components/responses/DadosInvalidos' }
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
+  /api/v1/partidas/minhas:
+    get:
+      tags: [Partidas]
+      summary: Histórico do usuário autenticado, mais recente primeiro
+      parameters:
+        - { $ref: '#/components/parameters/Limite' }
+      responses:
+        '200':
+          description: Histórico
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [itens]
+                properties:
+                  itens:
+                    type: array
+                    items: { $ref: '#/components/schemas/Partida' }
+        '400': { $ref: '#/components/responses/DadosInvalidos' }
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
+  /api/v1/ranking:
+    get:
+      tags: [Ranking]
+      summary: Ranking global público
+      description: >
+        Só vitórias. Ordem: pontuação decrescente, tempo crescente, registro mais antigo primeiro, id crescente.
+        Um mesmo piloto pode aparecer mais de uma vez, como no ranking local.
+      security: []
+      parameters:
+        - { $ref: '#/components/parameters/Limite' }
+        - name: dificuldade
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/Dificuldade' }
+      responses:
+        '200':
+          description: Ranking
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [itens]
+                properties:
+                  itens:
+                    type: array
+                    items: { $ref: '#/components/schemas/EntradaRanking' }
+        '400': { $ref: '#/components/responses/DadosInvalidos' }
+components:
+  securitySchemes:
+    token:
+      type: http
+      scheme: bearer
+      description: Token opaco devolvido por cadastro/login. Validade padrão de 7 dias.
+  parameters:
+    Limite:
+      name: limite
+      in: query
+      required: false
+      schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+  responses:
+    DadosInvalidos:
+      description: 'JSON malformado, enum desconhecido ou campo fora da regra. codigo = DADOS_INVALIDOS'
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Erro' }
+    NaoAutenticado:
+      description: 'Token ausente, inválido, expirado ou revogado. codigo = NAO_AUTENTICADO'
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Erro' }
+  schemas:
+    Dificuldade:
+      type: string
+      enum: [FACIL, MEDIO, DIFICIL]
+    EstadoFinal:
+      type: string
+      description: Mesmos nomes do motor, sem EM_ANDAMENTO.
+      enum: [VITORIA, DERROTA_NAVE_DESTRUIDA, DERROTA_SEM_COMBUSTIVEL, ABORTADA]
+    Credenciais:
+      type: object
+      required: [nome, senha]
+      properties:
+        nome:
+          type: string
+          description: >
+            Depois de remover espaços das pontas: 3 a 16 caracteres, começa com letra ou dígito;
+            os demais são letra, dígito, espaço, ponto ou hífen.
+          pattern: '^[\p{L}\p{N}][\p{L}\p{N} .-]{2,15}$'
+          example: Ana Silva
+        senha:
+          type: string
+          format: password
+          description: Mínimo de 8 caracteres e máximo de 72 bytes em UTF-8 (limite do BCrypt).
+          minLength: 8
+    Usuario:
+      type: object
+      required: [id, nome]
+      properties:
+        id: { type: integer, format: int64 }
+        nome: { type: string }
+    Sessao:
+      type: object
+      required: [token, tipo, expiraEm, usuario]
+      properties:
+        token: { type: string }
+        tipo: { type: string, enum: [Bearer] }
+        expiraEm: { type: string, format: date-time }
+        usuario: { $ref: '#/components/schemas/Usuario' }
+    NovaPartida:
+      type: object
+      required: [dificuldade, estado, pontuacao, movimentos, passageirosResgatados, tempoSegundos]
+      properties:
+        dificuldade: { $ref: '#/components/schemas/Dificuldade' }
+        estado: { $ref: '#/components/schemas/EstadoFinal' }
+        pontuacao: { type: integer, format: int32, minimum: -1000000, maximum: 1000000 }
+        movimentos: { type: integer, format: int32, minimum: 0, maximum: 1000000 }
+        passageirosResgatados: { type: integer, format: int32, minimum: 0, maximum: 1000 }
+        tempoSegundos: { type: integer, format: int64, minimum: 0, maximum: 86400 }
+    Partida:
+      type: object
+      required: [id, piloto, dificuldade, estado, pontuacao, movimentos, passageirosResgatados, tempoSegundos, registradaEm]
+      properties:
+        id: { type: integer, format: int64 }
+        piloto: { type: string }
+        dificuldade: { $ref: '#/components/schemas/Dificuldade' }
+        estado: { $ref: '#/components/schemas/EstadoFinal' }
+        pontuacao: { type: integer, format: int32 }
+        movimentos: { type: integer, format: int32 }
+        passageirosResgatados: { type: integer, format: int32 }
+        tempoSegundos: { type: integer, format: int64 }
+        registradaEm: { type: string, format: date-time }
+    EntradaRanking:
+      type: object
+      required: [posicao, piloto, pontuacao, dificuldade, passageirosResgatados, tempoSegundos, registradaEm]
+      properties:
+        posicao: { type: integer, format: int32, minimum: 1 }
+        piloto: { type: string }
+        pontuacao: { type: integer, format: int32 }
+        dificuldade: { $ref: '#/components/schemas/Dificuldade' }
+        passageirosResgatados: { type: integer, format: int32 }
+        tempoSegundos: { type: integer, format: int64 }
+        registradaEm: { type: string, format: date-time }
+    Erro:
+      type: object
+      description: Formato único de erro (RFC 9457, application/problem+json).
+      required: [title, status, codigo]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string, description: 'Mensagem em português, segura para mostrar ao jogador.' }
+        instance: { type: string }
+        codigo:
+          type: string
+          enum: [DADOS_INVALIDOS, CREDENCIAIS_INVALIDAS, NAO_AUTENTICADO, NOME_EM_USO, NAO_ENCONTRADO, METODO_NAO_PERMITIDO, ERRO_INTERNO]
+        erros:
+          type: array
+          description: Presente quando a causa é um campo específico.
+          items:
+            type: object
+            required: [campo, mensagem]
+            properties:
+              campo: { type: string }
+              mensagem: { type: string }
+security:
+  - token: []

@@ -60,6 +60,11 @@ public class EstadoMenu {
         return n.isEmpty() ? PILOTO_PADRAO : n;
     }
 
+    /** Com uma conta conectada, o piloto é a conta; sem ela, o nome digitado. */
+    public String pilotoDaPartida(String nomeConta) {
+        return nomeConta == null || nomeConta.isBlank() ? nomeDoPiloto() : nomeConta;
+    }
+
     public Dificuldade getDificuldade() {
         return dificuldade;
     }

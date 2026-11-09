@@ -13,6 +13,14 @@ class EstadoMenuTest {
     }
 
     @Test
+    void comContaOPilotoEhAContaSemElaONomeDigitado() {
+        EstadoMenu m = new EstadoMenu();
+        m.digitar('Z');
+        assertEquals("Conta", m.pilotoDaPartida("Conta"));
+        assertEquals("Z", m.pilotoDaPartida(null));
+    }
+
+    @Test
     void digitaApagaEFiltraCaracteres() {
         EstadoMenu m = new EstadoMenu();
         for (char c : " Ana\r\b|".toCharArray()) {

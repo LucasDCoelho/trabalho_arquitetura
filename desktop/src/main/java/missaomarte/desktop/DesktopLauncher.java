@@ -10,6 +10,8 @@ import missaomarte.aplicacao.MovimentoAleatorio;
 import missaomarte.infra.RankingArquivo;
 import missaomarte.jogo.DependenciasJogo;
 import missaomarte.jogo.MissaoMarteGame;
+import missaomarte.jogo.rede.ClienteHttp;
+import missaomarte.jogo.rede.ConfigServidor;
 
 /** Módulo de plataforma desktop: só configura a janela e escolhe as implementações. */
 public final class DesktopLauncher {
@@ -23,7 +25,9 @@ public final class DesktopLauncher {
                 new GeradorMissao(random),
                 new MovimentoAleatorio(random),
                 Clock.systemDefaultZone(),
-                () -> new RankingArquivo(arquivoRanking));
+                () -> new RankingArquivo(arquivoRanking),
+                new ClienteHttp(ConfigServidor.resolver(
+                        System.getProperty("missaomarte.servidor"), System.getenv("MISSAO_MARTE_SERVIDOR"))));
 
         Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
         config.setTitle("Missão Marte Unifor");

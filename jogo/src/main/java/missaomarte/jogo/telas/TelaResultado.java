@@ -8,17 +8,22 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import missaomarte.dominio.partida.EstadoPartida;
 import missaomarte.dominio.partida.ResumoPartida;
 import missaomarte.jogo.MissaoMarteGame;
+import missaomarte.jogo.apresentacao.EstadoEnvioPartida;
 import missaomarte.jogo.apresentacao.SessaoPartida;
 
 /** Estatísticas da partida encerrada. */
 public class TelaResultado extends TelaBase {
     private final ResumoPartida resumo;
     private final boolean salva;
+    private final EstadoEnvioPartida envio;
 
     public TelaResultado(MissaoMarteGame jogo, SessaoPartida sessao) {
         super(jogo);
         this.resumo = sessao.getPartida().resumo();
         this.salva = sessao.salvaNoRanking();
+        this.envio = new EstadoEnvioPartida(resumo.estado());
+        // No construtor, que roda uma única vez por partida; a resposta só altera o presenter.
+        jogo.getOnline().enviarPartida(resumo, envio);
     }
 
     @Override
@@ -61,7 +66,17 @@ public class TelaResultado extends TelaBase {
         if (salva) {
             textoCentralizado(f, "Pontuação salva no ranking local.", 270, VERDE);
         }
+        textoCentralizadoQuebrado(f, envio.getMensagem(), 235, corDoEnvio());
         textoCentralizado(f, "ENTER voltar ao menu  ·  F1 ranking", 150, CINZA);
         batch.end();
+    }
+
+    private Color corDoEnvio() {
+        return switch (envio.getSituacao()) {
+            case ENVIANDO -> AMARELO;
+            case ENVIADA -> VERDE;
+            case FALHOU -> VERMELHO;
+            case CONVIDADO -> CINZA;
+        };
     }
 }

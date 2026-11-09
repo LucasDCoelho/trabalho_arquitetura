@@ -1,0 +1,24 @@
+plugins {
+    id 'org.springframework.boot' version '4.1.2'
+}
+
+apply from: rootProject.file('gradle/java-module.gradle')
+
+// Não depende de core/jogo: o único acoplamento com o cliente é docs/api/openapi.yaml.
+dependencies {
+    implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.security:spring-security-crypto'
+    runtimeOnly 'com.h2database:h2'
+
+    testImplementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+}
+
+tasks.named('bootRun') {
+    // O banco em arquivo (./data) fica sempre em servidor/, de onde quer que o Gradle seja chamado.
+    workingDir = projectDir
+}

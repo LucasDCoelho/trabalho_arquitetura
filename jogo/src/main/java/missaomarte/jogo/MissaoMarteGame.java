@@ -1,12 +1,16 @@
 package missaomarte.jogo;
 
 import com.badlogic.gdx.Game;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import missaomarte.aplicacao.ServicoRanking;
 import missaomarte.jogo.apresentacao.EstadoMenu;
 import missaomarte.jogo.recursos.Recursos;
+import missaomarte.jogo.rede.ServicoOnline;
 import missaomarte.jogo.telas.TelaMenu;
 
 /**
@@ -28,6 +32,8 @@ public class MissaoMarteGame extends Game {
     private ShapeRenderer formas;
     private Recursos recursos;
     private ServicoRanking ranking;
+    private ExecutorService executorOnline;
+    private ServicoOnline online;
     private final EstadoMenu estadoMenu = new EstadoMenu();
 
     public MissaoMarteGame(DependenciasJogo dependencias) {
@@ -41,6 +47,13 @@ public class MissaoMarteGame extends Game {
         recursos = new Recursos();
         recursos.carregar();
         ranking = new ServicoRanking(dependencias.ranking().get(), dependencias.relogio());
+        // Thread daemon: uma requisição pendente nunca segura o fechamento do jogo.
+        executorOnline = Executors.newSingleThreadExecutor(tarefa -> {
+            Thread thread = new Thread(tarefa, "missao-marte-online");
+            thread.setDaemon(true);
+            return thread;
+        });
+        online = new ServicoOnline(dependencias.clienteApi(), executorOnline, r -> Gdx.app.postRunnable(r));
         setScreen(new TelaMenu(this));
     }
 
@@ -55,6 +68,7 @@ public class MissaoMarteGame extends Game {
 
     @Override
     public void dispose() {
+        executorOnline.shutdownNow();
         Screen atual = getScreen();
         if (atual != null) {
             atual.hide();
@@ -79,6 +93,10 @@ public class MissaoMarteGame extends Game {
 
     public ServicoRanking getRanking() {
         return ranking;
+    }
+
+    public ServicoOnline getOnline() {
+        return online;
     }
 
     /** Mantido entre telas para lembrar nome, dificuldade e tamanho escolhidos. */

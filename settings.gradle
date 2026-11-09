@@ -4,3 +4,4 @@ include 'core'     // regras do jogo (Java puro)
 include 'console'  // adaptador de texto
 include 'jogo'     // cliente libGDX compartilhado (telas, recursos) — reusado por desktop e Android
 include 'desktop'  // launcher LWJGL3
+include 'servidor' // API REST Spring Boot — independente do cliente

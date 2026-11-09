@@ -11,6 +11,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -27,6 +28,7 @@ abstract class TelaBase extends ScreenAdapter {
     protected static final Color CINZA = new Color(0.7f, 0.72f, 0.8f, 1f);
     protected static final Color VERDE = new Color(0.4f, 0.95f, 0.5f, 1f);
     protected static final Color VERMELHO = new Color(1f, 0.35f, 0.35f, 1f);
+    private static final float MARGEM_TEXTO = 60f;
 
     protected final MissaoMarteGame jogo;
     protected final SpriteBatch batch;
@@ -91,6 +93,13 @@ abstract class TelaBase extends ScreenAdapter {
     protected void textoCentralizado(BitmapFont fonte, String texto, float y, Color cor) {
         medida.setText(fonte, texto);
         texto(fonte, texto, (MissaoMarteGame.LARGURA_MUNDO - medida.width) / 2f, y, cor);
+    }
+
+    /** Para texto de tamanho imprevisível (mensagens do servidor): quebra a linha em vez de sair da tela. */
+    protected void textoCentralizadoQuebrado(BitmapFont fonte, String texto, float y, Color cor) {
+        fonte.setColor(cor);
+        fonte.draw(batch, texto, MARGEM_TEXTO, y, MissaoMarteGame.LARGURA_MUNDO - 2 * MARGEM_TEXTO, Align.center, true);
+        fonte.setColor(Color.WHITE);
     }
 
     protected static String nome(Dificuldade d) {
