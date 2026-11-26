@@ -13,6 +13,15 @@ public class EstadoMenu {
     private final StringBuilder nome = new StringBuilder();
     private Dificuldade dificuldade = Dificuldade.MEDIO;
     private int raio = RAIO_PADRAO;
+    private ModoVisao visao = ModoVisao.CLASSICA_2D;
+
+    public void alternarVisao() {
+        visao = visao.proxima();
+    }
+
+    public ModoVisao getVisao() {
+        return visao;
+    }
 
     public void digitar(char c) {
         boolean aceito = Character.isLetterOrDigit(c) || c == ' ' || c == '-' || c == '.';

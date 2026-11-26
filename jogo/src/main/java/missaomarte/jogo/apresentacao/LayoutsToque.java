@@ -11,6 +11,7 @@ import missaomarte.jogo.apresentacao.ControlesToque.Retangulo;
  * Onde fica cada botão de toque, por tela, no mundo de 1280x720. Os botões ocupam a faixa de baixo
  * (onde no desktop ficam as dicas de teclado) ou as laterais das linhas que controlam.
  * Cada ação corresponde a uma tecla da tela e a tela despacha as duas para o mesmo método.
+ * Botões quadrados são desenhados como círculos; os demais, com cantos arredondados.
  */
 public final class LayoutsToque {
     public static final Retangulo TELA = new Retangulo(0, 0, 1280, 720);
@@ -19,11 +20,14 @@ public final class LayoutsToque {
     /** Com botões na tela, o painel da partida mostra menos mensagens para não encostar neles. */
     public static final int MENSAGENS_PARTIDA_COM_TOQUE = 3;
 
-    public enum AcaoMenu { DIFICULDADE_ANTERIOR, PROXIMA_DIFICULDADE, DIMINUIR_MAPA, AUMENTAR_MAPA, EDITAR_NOME, JOGAR, RANKING, CONTA }
+    public enum AcaoMenu {
+        DIFICULDADE_ANTERIOR, PROXIMA_DIFICULDADE, DIMINUIR_MAPA, AUMENTAR_MAPA, VISAO_ANTERIOR, PROXIMA_VISAO,
+        EDITAR_NOME, JOGAR, RANKING, CONTA
+    }
 
+    /** Botões da partida. Andar é com o {@link JoystickDirecional}, não com botões. */
     public enum AcaoPartida {
-        CIMA(Comando.CIMA), BAIXO(Comando.BAIXO), ESQUERDA(Comando.ESQUERDA), DIREITA(Comando.DIREITA),
-        EMBARCAR(Comando.EMBARCAR), ABORTAR(Comando.ABORTAR), SOM(null);
+        EMBARCAR(Comando.EMBARCAR), ABORTAR(Comando.ABORTAR), SOM(null), CAMERA(null);
 
         private final Comando comando;
 
@@ -31,7 +35,7 @@ public final class LayoutsToque {
             this.comando = comando;
         }
 
-        /** O mesmo comando que a tecla equivalente gera; vazio para o som, que não é jogada. */
+        /** O mesmo comando que a tecla equivalente gera; vazio para som e câmera, que não são jogadas. */
         public Optional<Comando> comando() {
             return Optional.ofNullable(comando);
         }
@@ -56,26 +60,48 @@ public final class LayoutsToque {
         b.add(botao(950, 362, 80, 46, ">", AcaoMenu.PROXIMA_DIFICULDADE));
         b.add(botao(250, 268, 80, 46, "-", AcaoMenu.DIMINUIR_MAPA));
         b.add(botao(950, 268, 80, 46, "+", AcaoMenu.AUMENTAR_MAPA));
-        b.add(botao(490, 160, 300, 70, "JOGAR", AcaoMenu.JOGAR));
+        b.add(botao(250, 218, 80, 44, "<", AcaoMenu.VISAO_ANTERIOR));
+        b.add(botao(950, 218, 80, 44, ">", AcaoMenu.PROXIMA_VISAO));
+        b.add(botao(490, 140, 300, 66, "JOGAR", AcaoMenu.JOGAR));
         b.add(botao(330, 60, 280, 64, "RANKING", AcaoMenu.RANKING));
         b.add(botao(670, 60, 280, 64, "CONTA", AcaoMenu.CONTA));
         return new ControlesToque<>(b);
     }
 
-    /** D-pad no canto inferior direito; embarcar, abortar e som à esquerda dele, ainda no painel. */
+    /**
+     * Partida 2D: o mapa ocupa a esquerda, então tudo fica no painel da direita. EMBARCAR é o botão redondo
+     * grande ao lado do joystick; SOM e SAIR são pequenos, no alto do painel, longe dos polegares.
+     */
     public static ControlesToque<AcaoPartida> partida(boolean mudo) {
-        float lado = 70;
-        float passo = lado + 6;
-        float x0 = 1048;
-        float y0 = 14;
         return new ControlesToque<>(List.of(
-                botao(x0 + passo, y0 + 2 * passo, lado, lado, "^", AcaoPartida.CIMA),
-                botao(x0, y0 + passo, lado, lado, "<", AcaoPartida.ESQUERDA),
-                botao(x0 + 2 * passo, y0 + passo, lado, lado, ">", AcaoPartida.DIREITA),
-                botao(x0 + passo, y0, lado, lado, "v", AcaoPartida.BAIXO),
-                botao(740, 130, 280, 100, "EMBARCAR", AcaoPartida.EMBARCAR),
-                botao(740, 14, 135, 100, "ABORTAR", AcaoPartida.ABORTAR),
-                botao(885, 14, 135, 100, mudo ? "SOM: MUDO" : "SOM: LIGADO", AcaoPartida.SOM)));
+                botao(810, 70, 160, 160, "EMBARCAR", AcaoPartida.EMBARCAR),
+                botao(1166, 588, 96, 44, rotuloSom(mudo), AcaoPartida.SOM),
+                botao(1166, 640, 96, 44, "SAIR", AcaoPartida.ABORTAR)));
+    }
+
+    /** Joystick da partida 2D: canto inferior direito do painel, fora do mapa. */
+    public static JoystickDirecional joystickPartida() {
+        return new JoystickDirecional(1150, 150, 95);
+    }
+
+    /**
+     * Partida 3D: a cena ocupa a tela inteira, no padrão dos jogos de celular: joystick no polegar esquerdo,
+     * EMBARCAR (grande) e CÂMERA no direito, SOM e SAIR pequenos embaixo do minimapa.
+     */
+    public static ControlesToque<AcaoPartida> partida3d(boolean mudo) {
+        return new ControlesToque<>(List.of(
+                botao(1060, 60, 170, 170, "EMBARCAR", AcaoPartida.EMBARCAR),
+                botao(920, 196, 120, 120, "CÂMERA", AcaoPartida.CAMERA),
+                botao(1086, 452, 84, 46, rotuloSom(mudo), AcaoPartida.SOM),
+                botao(1176, 452, 84, 46, "SAIR", AcaoPartida.ABORTAR)));
+    }
+
+    public static JoystickDirecional joystickPartida3d() {
+        return new JoystickDirecional(190, 190, 115);
+    }
+
+    private static String rotuloSom(boolean mudo) {
+        return mudo ? "MUDO" : "SOM";
     }
 
     public static ControlesToque<AcaoResultado> resultado() {

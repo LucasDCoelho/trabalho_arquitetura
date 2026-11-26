@@ -68,4 +68,14 @@ class EstadoMenuTest {
         }
         assertEquals(EstadoMenu.RAIO_MAXIMO, m.getRaio());
     }
+
+    @Test
+    void visaoComecaNo2DEAlterna() {
+        EstadoMenu menu = new EstadoMenu();
+        assertEquals(ModoVisao.CLASSICA_2D, menu.getVisao());
+        menu.alternarVisao();
+        assertEquals(ModoVisao.ORBITA_3D, menu.getVisao());
+        menu.alternarVisao();
+        assertEquals(ModoVisao.CLASSICA_2D, menu.getVisao());
+    }
 }

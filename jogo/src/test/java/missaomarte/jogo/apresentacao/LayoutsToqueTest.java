@@ -50,33 +50,68 @@ class LayoutsToqueTest {
     }
 
     @Test
-    void partidaTemDPadEBotoesForaDoMapa() {
+    void partida2dTemJoystickEBotoesNoPainelForaDoMapa() {
+        JoystickDirecional joystick = LayoutsToque.joystickPartida();
+        assertTrue(joystick.areaDeCaptura().dentroDe(LayoutsToque.TELA), "joystick sai da tela");
+        assertFalse(joystick.areaDeCaptura().sobrepoe(LayoutsToque.AREA_MAPA), "joystick cobre o mapa");
         for (boolean mudo : new boolean[] { false, true }) {
             ControlesToque<AcaoPartida> controles = LayoutsToque.partida(mudo);
-            validar(controles, EnumSet.allOf(AcaoPartida.class));
+            validar(controles, EnumSet.of(AcaoPartida.EMBARCAR, AcaoPartida.SOM, AcaoPartida.ABORTAR));
             for (Botao<AcaoPartida> b : controles.getBotoes()) {
                 assertFalse(b.area().sobrepoe(LayoutsToque.AREA_MAPA), b + " cobre o mapa");
+                assertFalse(b.area().sobrepoe(joystick.areaDeCaptura()), b + " fica embaixo do joystick");
             }
         }
         assertTrue(LayoutsToque.AREA_MAPA.dentroDe(LayoutsToque.TELA));
     }
 
     @Test
+    void partida3dTemJoystickNaEsquerdaEAcoesNaDireita() {
+        JoystickDirecional joystick = LayoutsToque.joystickPartida3d();
+        assertTrue(joystick.areaDeCaptura().dentroDe(LayoutsToque.TELA), "joystick sai da tela");
+        assertTrue(joystick.getCentroX() < LayoutsToque.TELA.largura() / 2, "polegar esquerdo");
+        for (boolean mudo : new boolean[] { false, true }) {
+            ControlesToque<AcaoPartida> controles = LayoutsToque.partida3d(mudo);
+            validar(controles, EnumSet.allOf(AcaoPartida.class));
+            for (Botao<AcaoPartida> b : controles.getBotoes()) {
+                assertFalse(b.area().sobrepoe(joystick.areaDeCaptura()), b + " fica embaixo do joystick");
+            }
+        }
+        Botao<AcaoPartida> embarcar = botao(LayoutsToque.partida3d(false), AcaoPartida.EMBARCAR);
+        assertTrue(embarcar.area().x() > LayoutsToque.TELA.largura() / 2, "polegar direito");
+        assertEquals(embarcar.area().largura(), embarcar.area().altura(), "redondo");
+    }
+
+    @Test
+    void embarcarEhOMaiorBotaoDaPartida() {
+        for (ControlesToque<AcaoPartida> controles : List.of(LayoutsToque.partida(false), LayoutsToque.partida3d(false))) {
+            float maior = botao(controles, AcaoPartida.EMBARCAR).area().largura();
+            for (Botao<AcaoPartida> b : controles.getBotoes()) {
+                assertTrue(b.area().largura() <= maior, b + " maior que EMBARCAR");
+            }
+        }
+    }
+
+    @Test
+    void cameraNaoEhJogada() {
+        assertTrue(AcaoPartida.CAMERA.comando().isEmpty());
+    }
+
+    @Test
     void rotuloDoSomMostraOEstado() {
-        String ligado = rotulo(LayoutsToque.partida(false), AcaoPartida.SOM);
-        String mudo = rotulo(LayoutsToque.partida(true), AcaoPartida.SOM);
-        assertNotEquals(ligado, mudo);
+        assertNotEquals(rotulo(LayoutsToque.partida(false), AcaoPartida.SOM), rotulo(LayoutsToque.partida(true), AcaoPartida.SOM));
+        assertNotEquals(rotulo(LayoutsToque.partida3d(false), AcaoPartida.SOM), rotulo(LayoutsToque.partida3d(true), AcaoPartida.SOM));
     }
 
     @Test
     void acoesDaPartidaGeramOMesmoComandoDasTeclas() {
-        assertEquals(Optional.of(Comando.CIMA), AcaoPartida.CIMA.comando());
-        assertEquals(Optional.of(Comando.BAIXO), AcaoPartida.BAIXO.comando());
-        assertEquals(Optional.of(Comando.ESQUERDA), AcaoPartida.ESQUERDA.comando());
-        assertEquals(Optional.of(Comando.DIREITA), AcaoPartida.DIREITA.comando());
         assertEquals(Optional.of(Comando.EMBARCAR), AcaoPartida.EMBARCAR.comando());
         assertEquals(Optional.of(Comando.ABORTAR), AcaoPartida.ABORTAR.comando());
         assertTrue(AcaoPartida.SOM.comando().isEmpty());
+    }
+
+    private static <A> Botao<A> botao(ControlesToque<A> controles, A acao) {
+        return controles.getBotoes().stream().filter(b -> b.acao().equals(acao)).findFirst().orElseThrow();
     }
 
     @Test
