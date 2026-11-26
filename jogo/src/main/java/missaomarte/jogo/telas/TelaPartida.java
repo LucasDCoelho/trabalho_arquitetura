@@ -7,14 +7,17 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
+import com.badlogic.gdx.math.Vector2;
 import java.util.List;
 import missaomarte.dominio.Asteroide;
+import missaomarte.dominio.Direcao;
 import missaomarte.dominio.EntidadeMapa;
 import missaomarte.dominio.Inimigo;
 import missaomarte.dominio.Limites;
 import missaomarte.dominio.Missao;
 import missaomarte.dominio.Nave;
 import missaomarte.dominio.Passageiro;
+import missaomarte.dominio.Posicao;
 import missaomarte.dominio.partida.Comando;
 import missaomarte.dominio.partida.EstadoPartida;
 import missaomarte.dominio.partida.Partida;
@@ -23,6 +26,7 @@ import missaomarte.jogo.apresentacao.ControlesToque;
 import missaomarte.jogo.apresentacao.ControlesToque.Retangulo;
 import missaomarte.jogo.apresentacao.GradeTela;
 import missaomarte.jogo.apresentacao.Interpolador;
+import missaomarte.jogo.apresentacao.JoystickDirecional;
 import missaomarte.jogo.apresentacao.LayoutsToque;
 import missaomarte.jogo.apresentacao.LayoutsToque.AcaoPartida;
 import missaomarte.jogo.apresentacao.SessaoPartida;
@@ -32,7 +36,7 @@ import missaomarte.jogo.recursos.Recursos;
 
 /**
  * Tela da partida. Traduz teclas e toques em comandos e desenha o estado; toda regra está em {@code Partida}.
- * Com controles na tela, o D-pad e os botões ficam no canto inferior do painel, fora do mapa.
+ * Com controles na tela, o joystick e os botões ficam no painel, fora do mapa; segurar o joystick repete o passo.
  */
 public class TelaPartida extends TelaBase {
     private static final float DURACAO_PASSO = 0.12f;
@@ -45,6 +49,7 @@ public class TelaPartida extends TelaBase {
     private final GradeTela grade;
     private final Interpolador naveVisual;
     private final ControlesToque<AcaoPartida> toqueComSom = LayoutsToque.partida(false);
+    private final JoystickDirecional joystick = LayoutsToque.joystickPartida();
     private final ControlesToque<AcaoPartida> toqueMudo = LayoutsToque.partida(true);
     private float piscar;
     private float tempoAposFim;
@@ -74,6 +79,12 @@ public class TelaPartida extends TelaBase {
 
             @Override
             public boolean touchDown(int telaX, int telaY, int ponteiro, int botao) {
+                if (controlesNaTela) {
+                    Vector2 mundo = paraMundo(telaX, telaY);
+                    if (joystick.tocar(ponteiro, mundo.x, mundo.y)) {
+                        return true;
+                    }
+                }
                 return acaoNoToque(controles(), telaX, telaY).map(acao -> {
                     if (acao == AcaoPartida.SOM) {
                         recursos.alternarMudo();
@@ -81,6 +92,20 @@ public class TelaPartida extends TelaBase {
                     }
                     return executar(acao.comando().orElseThrow());
                 }).orElse(false);
+            }
+
+            @Override
+            public boolean touchDragged(int telaX, int telaY, int ponteiro) {
+                if (!controlesNaTela) {
+                    return false;
+                }
+                Vector2 mundo = paraMundo(telaX, telaY);
+                return joystick.arrastar(ponteiro, mundo.x, mundo.y);
+            }
+
+            @Override
+            public boolean touchUp(int telaX, int telaY, int ponteiro, int botao) {
+                return joystick.soltar(ponteiro);
             }
         };
     }
@@ -139,9 +164,20 @@ public class TelaPartida extends TelaBase {
         }
         batch.end();
         desenharBotoes(controles(), null);
+        desenharJoystick(joystick);
+    }
+
+    /** Passo do joystick; se a nave não saiu do lugar (borda), o joystick para de repetir. */
+    private void passoDoJoystick(Direcao direcao) {
+        Posicao antes = partida.getMissao().getNave().getPosicao();
+        executar(JoystickDirecional.comandoDe(direcao));
+        if (partida.getMissao().getNave().getPosicao().equals(antes)) {
+            joystick.travar();
+        }
     }
 
     private boolean atualizarETrocouDeTela(float delta) {
+        joystick.atualizar(delta).ifPresent(this::passoDoJoystick);
         naveVisual.atualizar(delta);
         piscar = Math.max(0, piscar - delta);
         if (sessao.encerrada()) {

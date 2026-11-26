@@ -21,6 +21,8 @@ Atualizado em: 2026-11-09
 | 2026-11-09 | Token opaco (SHA-256 no banco) + BCrypt via `spring-security-crypto` e interceptor, sem Spring Security completo | Revogável, sem segredo de assinatura | 1 consulta por requisição autenticada; sem rate limit | Sprint 4 (deploy) |
 | 2026-11-09 | Cliente `HttpURLConnection` + JSON do libGDX, executor de fundo + `postRunnable` | Compatível com Android, sem lib nova | `sun.net.http.retryPost=false` (Q1) não vale no Android | Sprint 4 |
 | 2026-11-09 | Pontuação declarada pelo cliente, validada por faixas; sessão só em memória; sem fila offline | Escopo da sprint | Cliente adulterado pode forjar pontuação | — |
+| 2026-11-25 | Modo Órbita 3D como visão extra (`TelaPartida3D`, libGDX g3d) sobre o mesmo motor; 2D continua padrão | Impacto visual na apresentação sem mexer no `core` testado; prova a separação domínio/tela | Jogabilidade segue por turnos; tempo real adiado | 28/11 (congelar) |
+| 2026-11-25 | Toque: D-pad → joystick próprio (`JoystickDirecional`) com repetição e trava na borda; botões redondos/arredondados | D-pad exigia um toque por passo e era feio; trava evita gastar ponto segurando contra a parede | Não usa o `Touchpad` do scene2d (exigiria Stage/Skin e a lógica de direção de qualquer jeito) | — |
 
 ## Bloqueios ativos
 
@@ -47,7 +49,8 @@ Atualizado em: 2026-11-09
 
 ## Sessão atual
 
-**Última atividade:** 2026-11-09 — Sprint 3 verificada: 211 testes verdes, E2E real 2/2 contra `bootRun`, Q1–Q6 confirmados
-**Feature em progresso:** Sprint 3 — falta roteiro gráfico (`docs/sprint-3-servidor.md` § Roteiro manual) e commits; Sprint 3 inteira está fora do git; 10 commits locais (Sprint 2) não enviados ao remoto
-**Próxima ação:** operador roda o roteiro manual → commits da Sprint 3 → push + tags `sprint-1`/`sprint-2`/`sprint-3`; B03 (Project/issues) segue aberto; depois Sprint 4 (Android)
-**Contexto a carregar:** `.specs/features/sprint-3/tasks.md`, `docs/sprint-3-servidor.md`
+**Última atividade:** 2026-11-25 — Modo Órbita 3D + joystick de toque (testes verdes, APK no Pixel 9). Antes: validação das sprints 1–4: `gradlew test` verde (core 51, console 7, jogo 147 + 2 pulados, servidor 51); código das sprints 1–4 completo e commitado; APK debug existe (09/11)
+**Feature em progresso:** Modo 3D implementado (`.specs/features/modo-3d/`, `docs/modo-3d.md`), testes verdes, verificado no desktop e no Pixel 9 — falta commit. Sprint 4: T06 (QA) 🔄 e T07 (E2E no emulador, `docs/sprint-4-android.md`) ⏳
+**Pendências de gestão (bloqueiam nota, não código):** 18 commits locais não enviados (`origin/migracao-jogo` parou no Sprint 1); nenhuma tag; B03 — issues desativadas no repo, 0 issues/milestones, GitHub Project não confirmado; README com tabela de andamento desatualizada e GitHub do P.O. divergente (`carvalho-jp` × `ccarvalho-jp`); histórico com 1 autor só; roteiros manuais das Sprints 2 e 3 sem evidência; `desktop/bin/` e `servidor/bin/` fora do `.gitignore`
+**Próxima ação:** push + tags → habilitar issues, milestones e Project (retroativo, com responsáveis) → T06/T07 da Sprint 4 → atualizar README
+**Contexto a carregar:** `.specs/features/sprint-4/tasks.md`

@@ -21,8 +21,11 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import java.util.Objects;
 import java.util.Optional;
 import missaomarte.dominio.Dificuldade;
+import missaomarte.dominio.Direcao;
 import missaomarte.jogo.MissaoMarteGame;
 import missaomarte.jogo.apresentacao.ControlesToque;
+import missaomarte.jogo.apresentacao.ControlesToque.Retangulo;
+import missaomarte.jogo.apresentacao.JoystickDirecional;
 import missaomarte.jogo.apresentacao.TextoTela;
 import missaomarte.jogo.recursos.Recursos;
 
@@ -40,8 +43,15 @@ abstract class TelaBase extends ScreenAdapter {
     protected static final Color VERDE = new Color(0.4f, 0.95f, 0.5f, 1f);
     protected static final Color VERMELHO = new Color(1f, 0.35f, 0.35f, 1f);
     private static final float MARGEM_TEXTO = 60f;
-    private static final Color FUNDO_BOTAO = new Color(0.08f, 0.07f, 0.16f, 0.8f);
-    private static final Color FUNDO_BOTAO_ATIVO = new Color(0.45f, 0.33f, 0.05f, 0.85f);
+    private static final Color FUNDO_BOTAO = new Color(0.06f, 0.05f, 0.14f, 0.55f);
+    private static final Color FUNDO_CAMPO = new Color(0.06f, 0.05f, 0.14f, 0.25f);
+    private static final Color FUNDO_BOTAO_ATIVO = new Color(0.5f, 0.36f, 0.05f, 0.8f);
+    private static final Color BORDA_BOTAO = new Color(1f, 0.82f, 0.25f, 0.55f);
+    private static final Color SETA_APAGADA = new Color(1f, 1f, 1f, 0.35f);
+    private static final Color PINO = new Color(0.85f, 0.87f, 0.95f, 0.55f);
+    private static final Color PINO_ATIVO = new Color(1f, 0.82f, 0.25f, 0.85f);
+    private static final float BORDA = 3f;
+    private static final float RAIO_CANTO = 14f;
 
     protected final MissaoMarteGame jogo;
     protected final SpriteBatch batch;
@@ -140,7 +150,9 @@ abstract class TelaBase extends ScreenAdapter {
     }
 
     /**
-     * Desenha os botões (fora de batch/formas abertos). Rótulo de um caractere usa a fonte grande.
+     * Desenha os botões (fora de batch/formas abertos), no estilo dos jogos de celular: translúcidos, com borda
+     * dourada; quadrados viram círculos e os demais têm cantos arredondados. Rótulo de um caractere usa a
+     * fonte grande; rótulo vazio é só a moldura (campo de texto).
      *
      * @param destacada ação cujo botão aparece em destaque (aba atual, por exemplo); pode ser null
      */
@@ -151,16 +163,11 @@ abstract class TelaBase extends ScreenAdapter {
         ativarTransparencia();
         formas.begin(ShapeType.Filled);
         for (ControlesToque.Botao<A> b : controles.getBotoes()) {
-            if (!b.rotulo().isEmpty()) {
-                formas.setColor(Objects.equals(b.acao(), destacada) ? FUNDO_BOTAO_ATIVO : FUNDO_BOTAO);
-                formas.rect(b.area().x(), b.area().y(), b.area().largura(), b.area().altura());
-            }
-        }
-        formas.end();
-        formas.begin(ShapeType.Line);
-        formas.setColor(1f, 0.82f, 0.25f, 0.8f);
-        for (ControlesToque.Botao<A> b : controles.getBotoes()) {
-            formas.rect(b.area().x(), b.area().y(), b.area().largura(), b.area().altura());
+            Retangulo a = b.area();
+            formas.setColor(Objects.equals(b.acao(), destacada) ? FUNDO_BOTAO_ATIVO : b.rotulo().isEmpty() ? FUNDO_CAMPO : FUNDO_BOTAO);
+            formaDoBotao(a.x(), a.y(), a.largura(), a.altura());
+            formas.setColor(BORDA_BOTAO);
+            contornoDoBotao(a.x(), a.y(), a.largura(), a.altura());
         }
         formas.end();
         batch.begin();
@@ -174,6 +181,100 @@ abstract class TelaBase extends ScreenAdapter {
                     b.area().y() + (b.area().altura() + medida.height) / 2f, Color.WHITE);
         }
         batch.end();
+    }
+
+    /** Círculo se o botão é quadrado; senão retângulo de cantos arredondados (com {@code formas} já aberto). */
+    private void formaDoBotao(float x, float y, float largura, float altura) {
+        if (largura == altura) {
+            formas.circle(x + largura / 2, y + altura / 2, largura / 2, 40);
+            return;
+        }
+        float r = Math.min(RAIO_CANTO, Math.min(largura, altura) / 2);
+        formas.rect(x + r, y, largura - 2 * r, altura);
+        formas.rect(x, y + r, r, altura - 2 * r);
+        formas.rect(x + largura - r, y + r, r, altura - 2 * r);
+        formas.circle(x + r, y + r, r, 12);
+        formas.circle(x + largura - r, y + r, r, 12);
+        formas.circle(x + r, y + altura - r, r, 12);
+        formas.circle(x + largura - r, y + altura - r, r, 12);
+    }
+
+    /** Contorno grosso (rectLine, no modo Filled) da mesma forma de {@link #formaDoBotao}. */
+    private void contornoDoBotao(float x, float y, float largura, float altura) {
+        if (largura == altura) {
+            contornoCircular(x + largura / 2, y + altura / 2, largura / 2 - BORDA / 2);
+            return;
+        }
+        float m = BORDA / 2;
+        float r = Math.min(RAIO_CANTO, Math.min(largura, altura) / 2) - m;
+        float x0 = x + m;
+        float y0 = y + m;
+        float x1 = x + largura - m;
+        float y1 = y + altura - m;
+        formas.rectLine(x0 + r, y0, x1 - r, y0, BORDA);
+        formas.rectLine(x0 + r, y1, x1 - r, y1, BORDA);
+        formas.rectLine(x0, y0 + r, x0, y1 - r, BORDA);
+        formas.rectLine(x1, y0 + r, x1, y1 - r, BORDA);
+        arco(x1 - r, y1 - r, r, 0);
+        arco(x0 + r, y1 - r, r, 90);
+        arco(x0 + r, y0 + r, r, 180);
+        arco(x1 - r, y0 + r, r, 270);
+    }
+
+    private void contornoCircular(float cx, float cy, float raio) {
+        for (int q = 0; q < 4; q++) {
+            arco(cx, cy, raio, q * 90);
+        }
+    }
+
+    /** Quarto de círculo a partir de {@code inicio} graus, em segmentos grossos. */
+    private void arco(float cx, float cy, float raio, float inicio) {
+        int segmentos = 8;
+        float anterior = (float) Math.toRadians(inicio);
+        for (int i = 1; i <= segmentos; i++) {
+            float atual = (float) Math.toRadians(inicio + 90f * i / segmentos);
+            formas.rectLine(cx + raio * (float) Math.cos(anterior), cy + raio * (float) Math.sin(anterior),
+                    cx + raio * (float) Math.cos(atual), cy + raio * (float) Math.sin(atual), BORDA);
+            anterior = atual;
+        }
+    }
+
+    /** Base translúcida com quatro setas e o pino que segue o polegar; a seta da direção atual acende. */
+    protected void desenharJoystick(JoystickDirecional joystick) {
+        if (!controlesNaTela) {
+            return;
+        }
+        float cx = joystick.getCentroX();
+        float cy = joystick.getCentroY();
+        float r = joystick.getRaio();
+        Direcao ativa = joystick.getDirecao().orElse(null);
+        ativarTransparencia();
+        formas.begin(ShapeType.Filled);
+        formas.setColor(FUNDO_BOTAO);
+        formas.circle(cx, cy, r, 48);
+        formas.setColor(BORDA_BOTAO);
+        contornoCircular(cx, cy, r - BORDA / 2);
+        for (Direcao d : Direcao.values()) {
+            formas.setColor(d == ativa ? AMARELO : SETA_APAGADA);
+            float px = cx + d.dx() * r * 0.72f;
+            float py = cy + d.dy() * r * 0.72f;
+            float t = r * 0.13f;
+            // ponta para fora; a base é perpendicular à direção
+            formas.triangle(px + d.dx() * t, py + d.dy() * t,
+                    px - d.dx() * t * 0.6f - d.dy() * t, py - d.dy() * t * 0.6f + d.dx() * t,
+                    px - d.dx() * t * 0.6f + d.dy() * t, py - d.dy() * t * 0.6f - d.dx() * t);
+        }
+        float pino = r * 0.42f;
+        formas.setColor(joystick.emUso() ? PINO_ATIVO : PINO);
+        formas.circle(cx + joystick.getPinoX(), cy + joystick.getPinoY(), pino, 32);
+        formas.setColor(1f, 1f, 1f, joystick.emUso() ? 0.5f : 0.25f);
+        formas.circle(cx + joystick.getPinoX() - pino * 0.25f, cy + joystick.getPinoY() + pino * 0.25f, pino * 0.45f, 20);
+        formas.end();
+    }
+
+    /** Converte um toque (pixels da janela) para o mundo 1280x720. O vetor devolvido é reaproveitado. */
+    protected Vector2 paraMundo(int telaX, int telaY) {
+        return viewport.unproject(toque.set(telaX, telaY));
     }
 
     protected static String nome(Dificuldade d) {

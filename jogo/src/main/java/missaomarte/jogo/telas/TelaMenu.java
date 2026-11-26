@@ -15,9 +15,10 @@ import missaomarte.jogo.apresentacao.ControlesToque;
 import missaomarte.jogo.apresentacao.EstadoMenu;
 import missaomarte.jogo.apresentacao.LayoutsToque;
 import missaomarte.jogo.apresentacao.LayoutsToque.AcaoMenu;
+import missaomarte.jogo.apresentacao.ModoVisao;
 import missaomarte.jogo.apresentacao.SessaoPartida;
 
-/** Menu: nome do piloto, dificuldade e tamanho do mapa. */
+/** Menu: nome do piloto, dificuldade, tamanho do mapa e visão (2D clássica ou 3D órbita). */
 public class TelaMenu extends TelaBase {
     private final EstadoMenu estado;
     private final ControlesToque<AcaoMenu> toqueConvidado = LayoutsToque.menu(true);
@@ -40,6 +41,7 @@ public class TelaMenu extends TelaBase {
                     case Keys.RIGHT -> estado.proximaDificuldade();
                     case Keys.UP -> estado.aumentarMapa();
                     case Keys.DOWN -> estado.diminuirMapa();
+                    case Keys.TAB -> estado.alternarVisao();
                     case Keys.BACKSPACE -> {
                         if (!jogo.getOnline().estaConectado()) {
                             estado.apagar();
@@ -86,6 +88,7 @@ public class TelaMenu extends TelaBase {
             case PROXIMA_DIFICULDADE -> estado.proximaDificuldade();
             case AUMENTAR_MAPA -> estado.aumentarMapa();
             case DIMINUIR_MAPA -> estado.diminuirMapa();
+            case VISAO_ANTERIOR, PROXIMA_VISAO -> estado.alternarVisao();
             case EDITAR_NOME -> abrirTecladoNaTela();
             case RANKING -> abrirRanking();
             case CONTA -> abrirConta();
@@ -105,7 +108,8 @@ public class TelaMenu extends TelaBase {
         Missao missao = deps.criadorMissao().gerar(estado.getDificuldade(), Limites.centrado(estado.getRaio()));
         Partida partida = new Partida(estado.pilotoDaPartida(jogo.getOnline().getNomeConta()), estado.getDificuldade(), missao,
                 deps.movimentos().para(estado.getDificuldade()), deps.relogio());
-        jogo.trocarTela(new TelaPartida(jogo, new SessaoPartida(partida, jogo.getRanking())));
+        SessaoPartida sessao = new SessaoPartida(partida, jogo.getRanking());
+        jogo.trocarTela(estado.getVisao() == ModoVisao.ORBITA_3D ? new TelaPartida3D(jogo, sessao) : new TelaPartida(jogo, sessao));
     }
 
     @Override
@@ -129,12 +133,14 @@ public class TelaMenu extends TelaBase {
         textoCentralizado(recursos.fonteTexto(), String.format("%d passageiros · %d asteroides · %d inimigos · %d pontos iniciais",
                 d.passageiros(), d.asteroides(), d.inimigos(), d.pontuacaoInicial()), 360, CINZA);
         textoCentralizado(recursos.fonteTexto(), "Tamanho do mapa:  <  " + lado + " x " + lado + "  >", 300, Color.WHITE);
+        textoCentralizado(recursos.fonteTexto(), "Visão:  <  " + estado.getVisao().nome() + "  >", 250,
+                estado.getVisao() == ModoVisao.ORBITA_3D ? AMARELO : Color.WHITE);
 
         if (!controlesNaTela) {
-            textoCentralizado(recursos.fonteTexto(), "ENTER jogar", 200, VERDE);
+            textoCentralizado(recursos.fonteTexto(), "ENTER jogar", 195, VERDE);
             textoCentralizado(recursos.fonteTexto(),
                     "Digite o nome  ·  Setas esq/dir: dificuldade  ·  Setas cima/baixo: tamanho", 150, CINZA);
-            textoCentralizado(recursos.fonteTexto(), "F1 ranking  ·  F2 conta  ·  ESC sair", 120, CINZA);
+            textoCentralizado(recursos.fonteTexto(), "TAB: visão 2D/3D  ·  F1 ranking  ·  F2 conta  ·  ESC sair", 120, CINZA);
         }
         batch.end();
         desenharBotoes(controles(), null);
