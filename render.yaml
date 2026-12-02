@@ -26,6 +26,9 @@ services:
         fromDatabase: { name: missao-marte-banco, property: user }
       - key: DATABASE_PASSWORD
         fromDatabase: { name: missao-marte-banco, property: password }
+      # Valor público, digitado no painel (docs/deploy-render.md). Sem ele, só nome e senha.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
 
 databases:
   - name: missao-marte-banco

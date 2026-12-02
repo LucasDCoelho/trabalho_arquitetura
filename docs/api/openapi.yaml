@@ -58,6 +58,60 @@ paths:
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Erro' }
+  /api/v1/auth/google:
+    get:
+      tags: [Autenticação]
+      summary: Client ID público do login com Google
+      security: []
+      responses:
+        '200':
+          description: Vazio quando o login com Google não está configurado neste servidor
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [clientId]
+                properties:
+                  clientId: { type: string }
+    post:
+      tags: [Autenticação]
+      summary: Abre uma sessão com a conta Google, criando o usuário no primeiro acesso
+      description: |
+        A conta é identificada pelo `sub` do ID token. No primeiro acesso, sem `nome`, responde 409 (NOME_NECESSARIO):
+        peça o nome de piloto e reenvie a mesma credencial com ele. Depois disso o `nome` é ignorado.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [credencial]
+              properties:
+                credencial: { type: string, description: ID token (JWT) entregue pelo Google ao navegador. }
+                nome: { type: string, description: Nome de piloto; mesmas regras de Credenciais. }
+      responses:
+        '200':
+          description: Sessão aberta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sessao' }
+        '400': { $ref: '#/components/responses/DadosInvalidos' }
+        '401':
+          description: 'ID token inválido, expirado ou de outro aplicativo. codigo = CREDENCIAIS_INVALIDAS'
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Erro' }
+        '409':
+          description: 'codigo = NOME_NECESSARIO (primeiro acesso sem nome) ou NOME_EM_USO'
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Erro' }
+        '503':
+          description: 'Não configurado, ou chaves do Google inacessíveis. codigo = LOGIN_GOOGLE_INDISPONIVEL'
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Erro' }
   /api/v1/auth/logout:
     post:
       tags: [Autenticação]
@@ -254,7 +308,7 @@ components:
         instance: { type: string }
         codigo:
           type: string
-          enum: [DADOS_INVALIDOS, CREDENCIAIS_INVALIDAS, NAO_AUTENTICADO, NOME_EM_USO, NAO_ENCONTRADO, METODO_NAO_PERMITIDO, ERRO_INTERNO]
+          enum: [DADOS_INVALIDOS, CREDENCIAIS_INVALIDAS, NAO_AUTENTICADO, NOME_EM_USO, NOME_NECESSARIO, LOGIN_GOOGLE_INDISPONIVEL, NAO_ENCONTRADO, METODO_NAO_PERMITIDO, ERRO_INTERNO]
         erros:
           type: array
           description: Presente quando a causa é um campo específico.

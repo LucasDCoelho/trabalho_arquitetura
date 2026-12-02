@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Api, criarUuid, validarCredenciais } from '../src/api.js';
+import { Api, criarUuid, validarCredenciais, validarNome } from '../src/api.js';
 import { RankingLocal } from '../src/ranking-local.js';
 
 const responder = (status, corpo) => new Response(corpo === null ? null : JSON.stringify(corpo), { status });
@@ -17,6 +17,23 @@ test('login guarda a sessão e a partida vai com token e Idempotency-Key', async
   await api.enviarPartida({ estado: 'VITORIA' }, 'chave-1');
   assert.equal(pedidos[1].headers.Authorization, 'Bearer abc');
   assert.equal(pedidos[1].headers['Idempotency-Key'], 'chave-1');
+});
+
+test('login com Google repete a credencial com o nome escolhido e abre a sessão', async () => {
+  const corpos = [];
+  const api = new Api('', async (url, { body }) => {
+    corpos.push(JSON.parse(body));
+    return corpos.at(-1).nome
+      ? responder(200, { token: 'abc', usuario: { id: 1, nome: 'Ana' } })
+      : responder(409, { codigo: 'NOME_NECESSARIO', detail: 'Escolha um nome.' });
+  });
+  await assert.rejects(api.entrarComGoogle('jwt'), { codigo: 'NOME_NECESSARIO' });
+  assert.equal(api.conectado, false);
+  await api.entrarComGoogle('jwt', ' Ana ');
+  assert.ok(api.conectado);
+  assert.deepEqual(corpos, [{ credencial: 'jwt' }, { credencial: 'jwt', nome: 'Ana' }]);
+  assert.equal(validarNome('Ana'), null);
+  assert.ok(validarNome('-x'));
 });
 
 test('erro da API vira mensagem em português e 401 encerra a sessão', async () => {

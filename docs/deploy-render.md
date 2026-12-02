@@ -27,6 +27,14 @@ Objetivo: o APK baixado pelo QR code (celular de verdade, fora do emulador) fala
 6. GitHub → Releases → **Draft a new release** → tag (ex.: `v0.4.0`) → anexar `missao-marte.apk` → **Publish**. O link `releases/latest/download/...` passa a apontar para ela; o QR não muda em releases futuras.
 7. No celular: ler o QR, baixar e permitir "instalar apps de fontes desconhecidas" (é APK debug, sem assinatura de loja).
 
+## Login com Google (opcional)
+1. [Google Cloud Console](https://console.cloud.google.com/) → projeto → **Google Auth Platform** → configurar a tela de consentimento (público **Externo**) e publicar o app; em modo de teste, só os e-mails cadastrados entram.
+2. **Clientes** → criar cliente do tipo **Aplicativo da Web**. Em *Origens JavaScript autorizadas*: `https://missao-marte-servidor-rtfm.onrender.com`; para testar no PC, também `http://localhost` e `http://localhost:8080`. Não precisa de URI de redirecionamento nem de segredo.
+3. Copiar o Client ID para a variável `GOOGLE_CLIENT_ID` do serviço no painel do Render (**Environment**). Em Blueprint que já existe, o Render não pergunta variáveis `sync: false` novas: cadastrar à mão. No PC: `$env:GOOGLE_CLIENT_ID = '...'` antes do `bootRun`.
+4. Abrir **Entrar ou criar conta** na página: o botão do Google aparece. Sem a variável, só nome e senha.
+
+A migração `V3` só afrouxa `senha_hash` e acrescenta `google_sub`; as contas atuais não mudam. O APK e o desktop seguem com nome e senha e não abrem conta criada pelo Google.
+
 ## Antes da apresentação
 - Abrir `/actuator/health` no navegador uns 2 minutos antes: o cliente do jogo espera só 3 s para conectar e 5 s pela resposta, e o Render leva ~1 min para acordar. Sem esse aquecimento, a primeira chamada cai no modo convidado.
 - Se o servidor cair, o jogo continua funcionando como convidado (ranking local).

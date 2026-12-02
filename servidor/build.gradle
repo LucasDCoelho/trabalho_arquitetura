@@ -14,6 +14,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-flyway'
     implementation 'org.springframework.security:spring-security-crypto'
+    // Só o validador de JWT (ID token do Google); a cadeia de filtros do Spring Security continua fora.
+    implementation 'org.springframework.security:spring-security-oauth2-jose'
     runtimeOnly 'org.flywaydb:flyway-database-postgresql'
     runtimeOnly 'org.postgresql:postgresql'
     runtimeOnly 'com.h2database:h2'

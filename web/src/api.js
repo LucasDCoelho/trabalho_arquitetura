@@ -20,11 +20,18 @@ export function criarUuid() {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
-/** Devolve a mensagem de erro ou null. Mesmas regras do contrato (nome 3–16; senha 8+ e até 72 bytes). */
-export function validarCredenciais(nome, senha, cadastro) {
+/** Devolve a mensagem de erro ou null. Mesma regra do contrato (3–16 caracteres). */
+export function validarNome(nome) {
   if (!/^[\p{L}\p{N}][\p{L}\p{N} .-]{2,15}$/u.test(nome.trim())) {
     return 'O nome precisa de 3 a 16 caracteres e deve começar com letra ou número.';
   }
+  return null;
+}
+
+/** Devolve a mensagem de erro ou null. Mesmas regras do contrato (senha 8+ e até 72 bytes). */
+export function validarCredenciais(nome, senha, cadastro) {
+  const erroNome = validarNome(nome);
+  if (erroNome) return erroNome;
   if (cadastro && senha.length > 0 && senha.trim() === '') return 'A senha não pode ser só de espaços.';
   if (senha.length < 8) return 'A senha precisa de pelo menos 8 caracteres.';
   if (new TextEncoder().encode(senha).length > 72) return 'A senha é longa demais.';
@@ -83,6 +90,17 @@ export class Api {
 
   async entrar(nome, senha) {
     return this.#abrir(await this.#pedir('POST', '/api/v1/auth/login', { corpo: { nome: nome.trim(), senha } }));
+  }
+
+  /** Client ID público, ou vazio quando o servidor não tem login com Google. */
+  async clientIdGoogle() {
+    return (await this.#pedir('GET', '/api/v1/auth/google')).clientId;
+  }
+
+  /** Sem nome, o primeiro acesso falha com NOME_NECESSARIO: repetir a mesma credencial com o nome escolhido. */
+  async entrarComGoogle(credencial, nome = null) {
+    const corpo = nome === null ? { credencial } : { credencial, nome: nome.trim() };
+    return this.#abrir(await this.#pedir('POST', '/api/v1/auth/google', { corpo }));
   }
 
   async sair() {

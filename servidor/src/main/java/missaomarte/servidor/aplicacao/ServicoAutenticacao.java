@@ -59,12 +59,7 @@ public class ServicoAutenticacao {
     public SessaoAberta cadastrar(String nomeBruto, String senha) {
         List<ErroCampo> erros = new ArrayList<>();
         String nome = nomeBruto == null ? null : limparNome(nomeBruto);
-        if (nome == null) {
-            erros.add(new ErroCampo("nome", "O nome é obrigatório."));
-        } else if (nome.length() > NOME_MAX_CHARS || !PADRAO_NOME.matcher(nome).matches()) {
-            erros.add(new ErroCampo("nome", "Use de 3 a 16 caracteres: começa com letra ou dígito; "
-                    + "os demais são letra, dígito, espaço, ponto ou hífen."));
-        }
+        validarNome(nome, erros);
         if (senha == null) {
             erros.add(new ErroCampo("senha", "A senha é obrigatória."));
         } else if (senha.isBlank()) {
@@ -79,19 +74,29 @@ public class ServicoAutenticacao {
         }
 
         String normalizado = normalizar(nome);
-        if (usuarios.existsByNomeNormalizado(normalizado)) {
-            throw new NomeEmUsoException();
+        exigirNomeLivre(normalizado);
+        return abrirSessao(salvarNovo(new Usuario(nome, normalizado, codificador.encode(senha), agora())));
+    }
+
+    /** {@code googleSub} já verificado. No primeiro acesso cria o usuário, o que exige o nome de piloto. */
+    @Transactional
+    public SessaoAberta entrarComGoogle(String googleSub, String nomeBruto) {
+        var existente = usuarios.findByGoogleSub(googleSub);
+        if (existente.isPresent()) {
+            return abrirSessao(existente.get());
         }
-        Usuario usuario;
-        try {
-            usuario = usuarios.saveAndFlush(new Usuario(nome, normalizado, codificador.encode(senha), agora()));
-        } catch (DataIntegrityViolationException e) {
-            if (violaUnicidadeDoNome(e)) {
-                throw new NomeEmUsoException();
-            }
-            throw e;
+        if (nomeBruto == null) {
+            throw new NomeNecessarioException();
         }
-        return abrirSessao(usuario);
+        List<ErroCampo> erros = new ArrayList<>();
+        String nome = limparNome(nomeBruto);
+        validarNome(nome, erros);
+        if (!erros.isEmpty()) {
+            throw new DadosInvalidosException(erros);
+        }
+        String normalizado = normalizar(nome);
+        exigirNomeLivre(normalizado);
+        return abrirSessao(salvarNovo(Usuario.doGoogle(nome, normalizado, googleSub, agora())));
     }
 
     @Transactional
@@ -111,7 +116,9 @@ public class ServicoAutenticacao {
         boolean senhaUtilizavel = bytes(senha) <= SENHA_MAX_BYTES;
         String hash = usuario.map(Usuario::getSenhaHash).orElse(hashFicticio);
         boolean confere = codificador.matches(senhaUtilizavel ? senha : SENHA_FICTICIA, hash);
-        if (usuario.isEmpty() || !senhaUtilizavel || !confere) {
+        // Conta Google não tem hash: sem este teste, a senha fictícia entraria nela.
+        boolean temSenha = usuario.map(Usuario::getSenhaHash).isPresent();
+        if (!temSenha || !senhaUtilizavel || !confere) {
             throw new CredenciaisInvalidasException();
         }
         return abrirSessao(usuario.get());
@@ -139,6 +146,32 @@ public class ServicoAutenticacao {
     @Transactional
     public void encerrar(UsuarioAutenticado autenticado) {
         sessoes.apagarPorHash(autenticado.hashToken());
+    }
+
+    private static void validarNome(String nome, List<ErroCampo> erros) {
+        if (nome == null) {
+            erros.add(new ErroCampo("nome", "O nome é obrigatório."));
+        } else if (nome.length() > NOME_MAX_CHARS || !PADRAO_NOME.matcher(nome).matches()) {
+            erros.add(new ErroCampo("nome", "Use de 3 a 16 caracteres: começa com letra ou dígito; "
+                    + "os demais são letra, dígito, espaço, ponto ou hífen."));
+        }
+    }
+
+    private void exigirNomeLivre(String normalizado) {
+        if (usuarios.existsByNomeNormalizado(normalizado)) {
+            throw new NomeEmUsoException();
+        }
+    }
+
+    private Usuario salvarNovo(Usuario usuario) {
+        try {
+            return usuarios.saveAndFlush(usuario);
+        } catch (DataIntegrityViolationException e) {
+            if (violaUnicidadeDoNome(e)) {
+                throw new NomeEmUsoException();
+            }
+            throw e;
+        }
     }
 
     private static boolean violaUnicidadeDoNome(Throwable erro) {

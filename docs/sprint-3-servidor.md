@@ -64,6 +64,7 @@ Os testes injetam executores manuais, então provam essa ordem sem janela nem Op
 |---------|--------|--------------|
 | Token opaco aleatório, guardado como SHA-256 | Revogável no logout e sem segredo de assinatura para gerenciar | Uma consulta ao banco por requisição autenticada |
 | BCrypt só com `spring-security-crypto`, autenticação por interceptor | Cobre o requisito sem configurar toda a cadeia do Spring Security | Sem recursos prontos como limitação de tentativas |
+| Login com Google na web: ID token validado com `spring-security-oauth2-jose`, trocado pelo mesmo token opaco (02/12) | Assinatura RS256 e chaves do Google não são coisa para escrever à mão; partidas, ranking e logout não mudam | Uma dependência a mais; a página fala com o Google ao abrir a conta |
 | Pontuação declarada pelo cliente, validada só por faixas | O motor roda no cliente; revalidar exigiria reexecutar a partida no servidor | Um cliente adulterado pode enviar pontuação falsa |
 | Sessão do cliente só em memória | Evita guardar token em disco | Login a cada execução do jogo |
 | Sem fila offline | Mantém a sprint no escopo; a vitória continua salva localmente | Partida enviada com o servidor fora do ar não chega ao ranking global |

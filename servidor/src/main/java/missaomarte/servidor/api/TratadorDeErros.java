@@ -5,8 +5,10 @@ import java.util.List;
 import missaomarte.servidor.aplicacao.CredenciaisInvalidasException;
 import missaomarte.servidor.aplicacao.DadosInvalidosException;
 import missaomarte.servidor.aplicacao.ErroCampo;
+import missaomarte.servidor.aplicacao.LoginGoogleIndisponivelException;
 import missaomarte.servidor.aplicacao.NaoAutenticadoException;
 import missaomarte.servidor.aplicacao.NomeEmUsoException;
+import missaomarte.servidor.aplicacao.NomeNecessarioException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -36,6 +38,17 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
     @ExceptionHandler(NomeEmUsoException.class)
     ResponseEntity<Object> nomeEmUso(NomeEmUsoException ex, WebRequest requisicao) {
         return resposta(ex, HttpStatus.CONFLICT, "NOME_EM_USO", ex.getMessage(), null, new HttpHeaders(), requisicao);
+    }
+
+    @ExceptionHandler(NomeNecessarioException.class)
+    ResponseEntity<Object> nomeNecessario(NomeNecessarioException ex, WebRequest requisicao) {
+        return resposta(ex, HttpStatus.CONFLICT, "NOME_NECESSARIO", ex.getMessage(), null, new HttpHeaders(), requisicao);
+    }
+
+    @ExceptionHandler(LoginGoogleIndisponivelException.class)
+    ResponseEntity<Object> loginGoogleIndisponivel(LoginGoogleIndisponivelException ex, WebRequest requisicao) {
+        return resposta(ex, HttpStatus.SERVICE_UNAVAILABLE, "LOGIN_GOOGLE_INDISPONIVEL", ex.getMessage(), null,
+                new HttpHeaders(), requisicao);
     }
 
     @ExceptionHandler(CredenciaisInvalidasException.class)
@@ -117,6 +130,7 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
             case 404 -> "Não encontrado";
             case 405 -> "Método não permitido";
             case 409 -> "Conflito";
+            case 503 -> "Serviço indisponível";
             default -> status.is5xxServerError() ? "Erro interno" : "Requisição inválida";
         };
     }

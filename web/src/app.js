@@ -3,7 +3,7 @@ import { DIFICULDADES, Partida, RAIO_MAXIMO, RAIO_PADRAO, VIDAS_INICIAIS, raioMi
 import { PartidaMulti } from './motor-multi.js';
 import { Sala } from './sala.js';
 import { CORES_RIVAIS } from './modelos.js';
-import { Api, criarUuid, validarCredenciais } from './api.js';
+import { Api, criarUuid, validarCredenciais, validarNome } from './api.js';
 import { RankingLocal } from './ranking-local.js';
 import { Som } from './som.js';
 import { Cena } from './cena.js';
@@ -607,7 +607,9 @@ for (const aba of document.querySelectorAll('[data-origem]')) {
 $('abrir-conta').addEventListener('click', async () => {
   if (!api.conectado) {
     $('conta-erro').textContent = '';
+    reiniciarGoogle();
     $('dialogo-conta').showModal();
+    prepararGoogle();
     return;
   }
   $('abrir-conta').disabled = true;
@@ -637,7 +639,90 @@ $('form-conta').addEventListener('submit', async (e) => {
     botoes.forEach((b) => { b.disabled = false; });
   }
 });
-document.querySelector('[data-fechar]').addEventListener('click', () => $('dialogo-conta').close());
+for (const b of document.querySelectorAll('[data-fechar]')) b.addEventListener('click', () => $('dialogo-conta').close());
+
+// ---------- Conta Google ----------
+let googlePronto = null;
+let credencialPendente = null; // ID token à espera do nome de piloto; só em memória
+
+function carregarScriptGoogle() {
+  return new Promise((ok, falha) => {
+    const script = Object.assign(document.createElement('script'), {
+      src: 'https://accounts.google.com/gsi/client?hl=pt-BR', async: true, onload: ok,
+    });
+    script.onerror = () => {
+      script.remove();
+      falha(new Error('Script do Google indisponível.'));
+    };
+    document.head.append(script);
+  });
+}
+
+/** Só busca o script do Google quando alguém abre a conta; sem ele, nome e senha seguem funcionando. */
+function prepararGoogle() {
+  googlePronto ??= (async () => {
+    const clientId = await api.clientIdGoogle();
+    if (!clientId) return;
+    await carregarScriptGoogle();
+    google.accounts.id.initialize({ client_id: clientId, callback: ({ credential }) => entrarComGoogle(credential) });
+    $('conta-google').hidden = credencialPendente !== null;
+    google.accounts.id.renderButton($('botao-google'), {
+      theme: 'outline', size: 'large', text: 'continue_with', locale: 'pt-BR', width: 260,
+    });
+  })().catch(() => { googlePronto = null; }); // tenta de novo na próxima abertura
+}
+
+/** Na abertura, e não no evento close: ele é assíncrono e pode chegar com o diálogo já reaberto. */
+function reiniciarGoogle() {
+  credencialPendente = null;
+  $('google-nome').value = '';
+  $('google-erro').textContent = '';
+  pedirNomeGoogle(false);
+}
+
+function pedirNomeGoogle(pedir) {
+  $('form-google').hidden = !pedir;
+  $('form-conta').hidden = pedir;
+  if (pedir) $('conta-google').hidden = true;
+  else $('conta-google').hidden = !$('botao-google').hasChildNodes();
+}
+
+async function entrarComGoogle(credencial, nome = null) {
+  if (!$('dialogo-conta').open) return;
+  $('conta-erro').textContent = '';
+  $('google-erro').textContent = '';
+  const botao = $('form-google').querySelector('[type=submit]');
+  botao.disabled = true;
+  try {
+    await api.entrarComGoogle(credencial, nome);
+    credencialPendente = null;
+    $('dialogo-conta').close();
+    atualizarConta();
+  } catch (falha) {
+    if (!$('dialogo-conta').open) return;
+    if (falha.codigo === 'NOME_NECESSARIO') {
+      credencialPendente = credencial;
+      pedirNomeGoogle(true);
+      $('google-nome').focus();
+    } else if (falha.codigo === 'CREDENCIAIS_INVALIDAS') {
+      credencialPendente = null; // venceu enquanto o nome era escolhido: volta ao botão
+      pedirNomeGoogle(false);
+      $('conta-erro').textContent = falha.message;
+    } else {
+      $(credencialPendente ? 'google-erro' : 'conta-erro').textContent = falha.message;
+    }
+  } finally {
+    botao.disabled = false;
+  }
+}
+
+$('form-google').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const nome = $('google-nome').value;
+  const erro = validarNome(nome);
+  $('google-erro').textContent = erro ?? '';
+  if (!erro) entrarComGoogle(credencialPendente, nome);
+});
 $('abrir-ajuda').addEventListener('click', () => $('dialogo-ajuda').showModal());
 
 // ---------- Entrada ----------

@@ -26,6 +26,7 @@ Atualizado em: 2026-12-02
 | 2026-11-30 | API pública no Render (Blueprint `render.yaml`: Docker + Postgres free, `virginia`) e APK distribuído por QR fixo em `releases/latest/download/missao-marte.apk` | APK no celular real não alcança `10.0.2.2`; ranking global precisa aparecer na demo. Reverte o "pronto, sem publicar" da Sprint 4 | Serviço dorme após 15 min (aquecer `/actuator/health` antes; cliente espera 3 s/5 s); Postgres free expira em 30 dias | Após a apresentação |
 | 2026-12-02 | Versão web em `web/` (three.js 0.187 no repo, sem build), servida pelo `servidor` como estático | Joga em iPhone e PC sem instalar; mesma origem dispensa CORS e outro serviço no Render | Regras duplicadas em JS (`motor.js` espelha o `core`; mudança de regra exige mexer nos dois) | Após a apresentação |
 | 2026-12-02 | Multiplayer web: corrida de 2 a 4 naves; servidor só ordena e retransmite comandos por WebSocket, cada navegador roda `motor-multi.js` com a mesma semente | Regras seguem só no cliente (W08); voltar de uma queda é reaplicar os comandos; não depende do navegador do anfitrião | Sala só em memória e instância única (deploy derruba salas); um passo espera a ida e volta da rede; fora do ranking | Após a apresentação |
+| 2026-12-02 | Login com Google só na web, ao lado de nome e senha: ID token validado no servidor (`spring-security-oauth2-jose`) e trocado pelo mesmo token opaco; conta achada pelo `sub`, sem guardar e-mail | Escolha do operador na véspera da entrega; partidas, ranking e APK publicado não mudam | APK/desktop não abrem conta Google; contas de senha e Google não se juntam; página carrega script externo ao abrir a conta | Após a apresentação |
 
 ## Bloqueios ativos
 
@@ -54,8 +55,9 @@ Atualizado em: 2026-12-02
 
 ## Sessão atual
 
-**Última atividade:** 2026-12-02 — Multiplayer web pronto e testado com dois navegadores locais (corrida completa, revanche, queda e volta, saída do anfitrião, celular emulado). 34 testes Node + 69 do servidor verdes.
+**Última atividade:** 2026-12-02 — Login com Google na web implementado (servidor e página, testes verdes); falta testar com Client ID real.
+**Antes:** 2026-12-02 — Multiplayer web pronto e testado com dois navegadores locais (corrida completa, revanche, queda e volta, saída do anfitrião, celular emulado). 34 testes Node + 69 do servidor verdes.
 **Feature em progresso:** Versão web — código pronto, publicada pelo Render a partir da `migracao-jogo`. Deploy Render no ar (`https://missao-marte-servidor-rtfm.onrender.com`) e release `v0.4.0` publicada com o APK (link do QR baixa). Sprint 4: T06 (QA) 🔄 e T07 ⏳.
 **Pendências de gestão (bloqueiam nota, não código):** só a tag `v0.4.0`, faltam as `sprint-N`; B03 — issues/milestones/Project; README desatualizado; `desktop/bin/` e `servidor/bin/` fora do `.gitignore`
-**Próxima ação:** dar push do multiplayer (publica no Render) e jogar em dois aparelhos reais; testar APK (QR) e página num celular real → README, relatório, retrospectiva
+**Próxima ação:** criar o Client ID e pôr `GOOGLE_CLIENT_ID` no Render (`docs/deploy-render.md`); dar push do multiplayer (publica no Render) e jogar em dois aparelhos reais; testar APK (QR) e página num celular real → README, relatório, retrospectiva
 **Contexto a carregar:** `docs/deploy-render.md`, `.specs/features/sprint-4/tasks.md`

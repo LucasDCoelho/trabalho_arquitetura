@@ -119,6 +119,19 @@
   <dialog id="dialogo-conta" aria-labelledby="titulo-conta">
     <h2 id="titulo-conta">Sua conta</h2>
     <p>Com uma conta, suas vitórias entram no ranking global.</p>
+    <div id="conta-google" hidden>
+      <div id="botao-google"></div>
+      <p class="detalhe">Ou use nome e senha:</p>
+    </div>
+    <form id="form-google" autocomplete="off" hidden>
+      <div class="campo"><label for="google-nome">Escolha seu nome de piloto</label><input id="google-nome" maxlength="16" spellcheck="false" aria-describedby="google-dica"></div>
+      <p class="detalhe" id="google-dica">É o nome que aparece no ranking. Seu nome e e-mail do Google não são mostrados.</p>
+      <p class="erro" id="google-erro" role="alert"></p>
+      <div class="acoes">
+        <button class="principal" type="submit">Concluir</button>
+        <button type="button" data-fechar>Cancelar</button>
+      </div>
+    </form>
     <form id="form-conta">
       <div class="campo"><label for="conta-nome">Nome</label><input id="conta-nome" autocomplete="username" maxlength="16" spellcheck="false"></div>
       <div class="campo"><label for="conta-senha">Senha</label><input id="conta-senha" type="password" autocomplete="current-password"></div>

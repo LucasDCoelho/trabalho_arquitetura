@@ -148,6 +148,8 @@ dialog::backdrop { background: rgb(29 15 14 / .7); }
 dialog h2 { font-size: 2.4rem; margin-bottom: .6rem; }
 dialog > p { margin-bottom: .9rem; }
 #form-conta { display: flex; flex-direction: column; gap: .8rem; }
+/* Altura reservada: o botão do Google chega depois, num iframe. */
+#botao-google { min-height: 44px; color-scheme: light; }
 .erro { color: var(--perigo); font-weight: 600; }
 .erro:empty, #ranking-aviso:empty, #sala-aviso:empty { display: none; }
 #sala-escolha { display: flex; flex-direction: column; gap: .8rem; }
