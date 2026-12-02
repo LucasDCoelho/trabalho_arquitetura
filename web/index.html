@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2b1713">
+  <meta name="description" content="Resgate a equipe em Marte e volte à plataforma antes que o combustível acabe.">
+  <title>Missão Marte Unifor</title>
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <link rel="preload" href="vendor/fontes/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="estilo.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+</head>
+<body data-tela="carregando">
+  <canvas id="cena" aria-hidden="true"></canvas>
+  <div class="sombra" aria-hidden="true"></div>
+  <div class="clarao" id="clarao" aria-hidden="true"></div>
+
+  <p class="carregando" id="carregando" role="status">Preparando o pouso…</p>
+
+  <main class="menu" id="menu">
+    <h1>Missão<br>Marte</h1>
+    <p class="chamada">Resgate a equipe e volte à plataforma antes que o combustível acabe.</p>
+    <form id="formulario" autocomplete="off">
+      <div class="campo" id="campo-piloto">
+        <label for="piloto">Piloto</label>
+        <input id="piloto" maxlength="16" placeholder="Piloto Anônimo" spellcheck="false">
+      </div>
+      <p class="conectado" id="conectado" hidden></p>
+      <fieldset class="dificuldades">
+        <legend>Dificuldade</legend>
+        <div class="opcoes" id="dificuldades"></div>
+        <p class="detalhe" id="detalhe-dificuldade"></p>
+      </fieldset>
+      <div class="campo campo-mapa">
+        <label for="raio">Mapa <output id="raio-texto" for="raio"></output></label>
+        <input id="raio" type="range" max="8" step="1">
+      </div>
+      <button class="principal" type="submit">Decolar</button>
+    </form>
+    <nav class="acoes-menu" aria-label="Opções">
+      <button type="button" id="abrir-ranking">Ranking</button>
+      <button type="button" id="abrir-conta">Entrar ou criar conta</button>
+      <button type="button" id="abrir-ajuda">Como jogar</button>
+    </nav>
+  </main>
+
+  <section class="hud" id="hud" aria-label="Painel da partida">
+    <div class="painel">
+      <div class="combustivel">
+        <strong id="pontos">0</strong>
+        <span>pontos de combustível</span>
+      </div>
+      <p class="linha"><span id="vidas" class="vidas"></span></p>
+      <p class="linha"><span id="bordo"></span></p>
+    </div>
+    <div class="direita">
+      <canvas id="minimapa" width="264" height="264" role="img" aria-label="Minimapa"></canvas>
+      <div class="botoes">
+        <button type="button" id="botao-camera" aria-label="Alternar câmera (V)" title="Câmera (V)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
+        </button>
+        <button type="button" id="botao-som" aria-label="Som (M)" aria-pressed="true" title="Som (M)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z"/><path class="ondas" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>
+        </button>
+        <button type="button" id="botao-abortar" aria-label="Abortar missão (Esc)" title="Abortar (Esc)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <p class="mensagem" id="mensagem" role="status" aria-live="polite"></p>
+    <div class="toque" id="toque">
+      <div class="direcional">
+        <button type="button" data-comando="CIMA" aria-label="Cima"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+        <button type="button" data-comando="ESQUERDA" aria-label="Esquerda"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" data-comando="DIREITA" aria-label="Direita"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" data-comando="BAIXO" aria-label="Baixo"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+      </div>
+      <button type="button" class="embarcar" id="embarcar" data-comando="EMBARCAR">Embarcar</button>
+    </div>
+  </section>
+
+  <section class="resultado" id="resultado" aria-labelledby="resultado-titulo">
+    <div>
+      <h2 id="resultado-titulo" tabindex="-1"></h2>
+      <p id="resultado-texto"></p>
+      <dl id="resultado-dados"></dl>
+      <p class="envio" id="envio" role="status"></p>
+      <div class="acoes">
+        <button type="button" class="principal" id="jogar-de-novo">Jogar de novo</button>
+        <button type="button" id="reenviar" hidden>Tentar enviar de novo</button>
+        <button type="button" id="ver-ranking">Ranking</button>
+        <button type="button" id="voltar-menu">Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="dialogo-ranking" aria-labelledby="titulo-ranking">
+    <h2 id="titulo-ranking">Ranking</h2>
+    <div class="filtros">
+      <div class="abas" role="group" aria-label="Origem">
+        <button type="button" data-origem="global" aria-pressed="true">Global</button>
+        <button type="button" data-origem="local" aria-pressed="false">Neste aparelho</button>
+      </div>
+      <label>Dificuldade
+        <select id="filtro-dificuldade"><option value="">Todas</option></select>
+      </label>
+    </div>
+    <p id="ranking-aviso" role="status"></p>
+    <ol class="lista" id="ranking-lista"></ol>
+    <form method="dialog"><button>Fechar</button></form>
+  </dialog>
+
+  <dialog id="dialogo-conta" aria-labelledby="titulo-conta">
+    <h2 id="titulo-conta">Sua conta</h2>
+    <p>Com uma conta, suas vitórias entram no ranking global.</p>
+    <form id="form-conta">
+      <div class="campo"><label for="conta-nome">Nome</label><input id="conta-nome" autocomplete="username" maxlength="16" spellcheck="false"></div>
+      <div class="campo"><label for="conta-senha">Senha</label><input id="conta-senha" type="password" autocomplete="current-password"></div>
+      <p class="erro" id="conta-erro" role="alert"></p>
+      <div class="acoes">
+        <button class="principal" type="submit" value="entrar">Entrar</button>
+        <button type="submit" value="cadastrar">Criar conta</button>
+        <button type="button" data-fechar>Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialogo-ajuda" aria-labelledby="titulo-ajuda">
+    <h2 id="titulo-ajuda">Como jogar</h2>
+    <p>Pouse sobre cada passageiro, embarque e volte à plataforma L. Cada movimento gasta 1 ponto; chegar a zero perde a missão.</p>
+    <ul class="legenda">
+      <li><i style="--c:#86d0ff"></i><span><b>Professor</b> vale 15 pontos</span></li>
+      <li><i style="--c:#ffc94d"></i><span><b>Engenheiro</b> vale 20 pontos</span></li>
+      <li><i style="--c:#ff8a3c"></i><span><b>Asteroide</b> fica parado e tira uma vida</span></li>
+      <li><i style="--c:#ff2f62"></i><span><b>Inimigo</b> anda a cada turno e tira uma vida; no Insano, persegue a nave</span></li>
+    </ul>
+    <p class="teclas"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas movem, <kbd>Espaço</kbd> embarca, <kbd>V</kbd> câmera, <kbd>M</kbd> som, <kbd>Esc</kbd> aborta.</p>
+    <form method="dialog"><button>Fechar</button></form>
+  </dialog>
+
+  <dialog id="dialogo-abortar" aria-labelledby="titulo-abortar">
+    <h2 id="titulo-abortar">Abortar a missão?</h2>
+    <p>A partida termina e não conta como vitória.</p>
+    <form method="dialog" class="acoes">
+      <button class="principal" value="nao">Continuar jogando</button>
+      <button value="sim">Abortar missão</button>
+    </form>
+  </dialog>
+
+  <noscript><p class="carregando">Ative o JavaScript para jogar.</p></noscript>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

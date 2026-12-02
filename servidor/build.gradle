@@ -26,3 +26,11 @@ tasks.named('bootRun') {
     // O banco em arquivo (./data) fica sempre em servidor/, de onde quer que o Gradle seja chamado.
     workingDir = projectDir
 }
+
+// A versão web (pasta web/) é entregue como arquivo estático, na mesma origem da API.
+tasks.named('processResources') {
+    from(rootProject.file('web')) {
+        into 'static'
+        exclude 'testes/**', 'package.json'
+    }
+}

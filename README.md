@@ -48,6 +48,17 @@ gradlew.bat desktop:run          # Windows
 No menu: digite o nome, setas esquerda/direita mudam a dificuldade, cima/baixo o tamanho do mapa, ENTER joga, F1 abre o ranking.
 O ranking do jogo gráfico fica em `~/.missao-marte/ranking-local.txt`.
 
+### Jogo no navegador (three.js)
+
+A pasta `web/` é servida pelo próprio servidor, na mesma origem da API:
+
+```bash
+gradlew.bat :servidor:bootRun    # depois abra http://localhost:8080
+cd web && npm test               # testes do motor e do cliente (Node 20+, sem dependências)
+```
+
+As regras ficam em `web/src/motor.js`, espelho do `core`. O three.js (MIT) e a fonte Saira Condensed (OFL) estão em `web/vendor/`.
+
 ### Console e testes
 
 ```bash
@@ -74,6 +85,7 @@ O ranking local é salvo em `ranking-local.txt` na pasta de onde o jogo foi inic
 .
 ├── core/       # regras do jogo (domínio, aplicação, persistência local) — sem console, sem libGDX
 ├── console/    # versão em texto: lê teclado, imprime mapa e mensagens
+├── web/        # versão para navegador (three.js), entregue pelo servidor como arquivo estático
 ├── jogo/       # cliente libGDX compartilhado: telas, recursos, presenters (reusado pelo Android)
 ├── desktop/    # launcher LWJGL3 (janela)
 ├── assets/     # imagens, sons e fontes (autorais; ver assets/CREDITOS.md)

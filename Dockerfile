@@ -13,6 +13,8 @@ COPY console/build.gradle console/build.gradle
 COPY jogo/build.gradle jogo/build.gradle
 COPY desktop/build.gradle desktop/build.gradle
 COPY servidor servidor
+# Versão web: o processResources do servidor a empacota em static/.
+COPY web web
 # O settings.gradle inclui ':android' e o Gradle 9 exige a pasta. Vazia (sem build.gradle), o plugin
 # Android não é aplicado e a imagem não precisa do Android SDK.
 RUN mkdir -p android

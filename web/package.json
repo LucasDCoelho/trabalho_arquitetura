@@ -1,0 +1,8 @@
+{
+  "name": "missao-marte-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test testes/*.test.js"
+  }
+}
