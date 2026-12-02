@@ -19,9 +19,9 @@ export const RAIO_PADRAO = 5;
 export const RAIO_MAXIMO = 8;
 export const RAIO_DETECCAO = 4;
 export const VIDAS_INICIAIS = 3;
-const CUSTO_MOVIMENTO = 1;
+export const CUSTO_MOVIMENTO = 1;
 
-const mesmaCelula = (a, b) => a.x === b.x && a.y === b.y;
+export const mesmaCelula = (a, b) => a.x === b.x && a.y === b.y;
 
 export function raioMinimo(dificuldade) {
   const total = dificuldade.passageiros + dificuldade.asteroides + dificuldade.inimigos;

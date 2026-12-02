@@ -41,6 +41,7 @@
       <button class="principal" type="submit">Decolar</button>
     </form>
     <nav class="acoes-menu" aria-label="Opções">
+      <button type="button" id="abrir-sala">Multiplayer</button>
       <button type="button" id="abrir-ranking">Ranking</button>
       <button type="button" id="abrir-conta">Entrar ou criar conta</button>
       <button type="button" id="abrir-ajuda">Como jogar</button>
@@ -55,6 +56,7 @@
       </div>
       <p class="linha"><span id="vidas" class="vidas"></span></p>
       <p class="linha"><span id="bordo"></span></p>
+      <ol class="placar" id="placar" aria-label="Pilotos na corrida" hidden></ol>
     </div>
     <div class="direita">
       <canvas id="minimapa" width="264" height="264" role="img" aria-label="Minimapa"></canvas>
@@ -87,6 +89,7 @@
       <h2 id="resultado-titulo" tabindex="-1"></h2>
       <p id="resultado-texto"></p>
       <dl id="resultado-dados"></dl>
+      <ol class="lista" id="resultado-lista" aria-label="Classificação" hidden></ol>
       <p class="envio" id="envio" role="status"></p>
       <div class="acoes">
         <button type="button" class="principal" id="jogar-de-novo">Jogar de novo</button>
@@ -126,6 +129,32 @@
         <button type="button" data-fechar>Cancelar</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog id="dialogo-sala" aria-labelledby="titulo-sala">
+    <h2 id="titulo-sala">Multiplayer</h2>
+    <div id="sala-escolha">
+      <p>De 2 a 4 pilotos no mesmo mapa. O passageiro é de quem embarcar primeiro; vence quem voltar à plataforma com mais pontos.</p>
+      <div class="campo" id="campo-sala-nome"><label for="sala-nome">Piloto</label><input id="sala-nome" maxlength="16" placeholder="Piloto Anônimo" autocomplete="off" spellcheck="false"></div>
+      <button type="button" class="principal" id="sala-criar">Criar sala</button>
+      <p class="detalhe" id="sala-detalhe"></p>
+      <form class="sala-entrar" id="form-sala" autocomplete="off">
+        <div class="campo"><label for="sala-codigo">Código da sala</label><input id="sala-codigo" class="codigo" maxlength="4" autocapitalize="characters" spellcheck="false"></div>
+        <button type="submit">Entrar na sala</button>
+      </form>
+    </div>
+    <div id="sala-espera" hidden>
+      <p>Código da sala <strong class="codigo" id="sala-atual"></strong></p>
+      <p class="detalhe" id="sala-config"></p>
+      <ul class="lista" id="sala-jogadores" aria-label="Pilotos na sala"></ul>
+    </div>
+    <p class="erro" id="sala-erro" role="alert"></p>
+    <p id="sala-aviso" role="status"></p>
+    <div class="acoes">
+      <button type="button" class="principal" id="sala-iniciar" hidden>Iniciar corrida</button>
+      <button type="button" id="sala-convite" hidden>Copiar convite</button>
+      <button type="button" id="sala-sair">Cancelar</button>
+    </div>
   </dialog>
 
   <dialog id="dialogo-ajuda" aria-labelledby="titulo-ajuda">

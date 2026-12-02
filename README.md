@@ -57,7 +57,9 @@ gradlew.bat :servidor:bootRun    # depois abra http://localhost:8080
 cd web && npm test               # testes do motor e do cliente (Node 20+, sem dependências)
 ```
 
-As regras ficam em `web/src/motor.js`, espelho do `core`. O three.js (MIT) e a fonte Saira Condensed (OFL) estão em `web/vendor/`.
+O botão **Multiplayer** abre uma sala para 2 a 4 pilotos no mesmo mapa (código de 4 letras ou link de convite). Contrato em `docs/api/multijogador.md`.
+
+As regras ficam em `web/src/motor.js`, espelho do `core`; as da corrida, em `web/src/motor-multi.js`. O three.js (MIT) e a fonte Saira Condensed (OFL) estão em `web/vendor/`.
 
 ### Console e testes
 

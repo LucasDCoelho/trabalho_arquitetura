@@ -30,14 +30,37 @@ function malha(geometria, material, x = 0, y = 0, z = 0) {
 const perfil = (pontos, lados) =>
   new THREE.LatheGeometry(pontos.map(([r, y]) => new THREE.Vector2(r, y)), lados);
 
-export function criarNave() {
+export const CORES_RIVAIS = [0x5fe0a0, 0xc58bff, 0xffb3ea];
+
+/** Nome sobre a nave dos outros pilotos. */
+export function criarEtiqueta(texto, cor) {
+  const tela = document.createElement('canvas');
+  tela.width = 512;
+  tela.height = 96;
+  const ctx = tela.getContext('2d');
+  ctx.font = '600 60px "Saira Condensed", "Arial Narrow", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = 'rgba(29,15,14,.85)';
+  ctx.strokeText(texto, 256, 48, 500);
+  ctx.fillStyle = `#${cor.toString(16).padStart(6, '0')}`;
+  ctx.fillText(texto, 256, 48, 500);
+  const mapa = new THREE.CanvasTexture(tela);
+  mapa.colorSpace = THREE.SRGBColorSpace;
+  const etiqueta = new THREE.Sprite(new THREE.SpriteMaterial({ map: mapa, transparent: true, depthWrite: false, fog: false }));
+  etiqueta.scale.set(1.7, 0.32, 1);
+  return etiqueta;
+}
+
+export function criarNave(cor = 0xe2581f) {
   const grupo = new THREE.Group();
   const corpo = new THREE.Group();
   grupo.add(corpo);
 
   const branco = padrao(0xf2ece2, 0.35, 0.25);
   const grafite = padrao(0x2c2a2e, 0.5, 0.6);
-  const laranja = padrao(0xe2581f, 0.45, 0.2);
+  const laranja = padrao(cor, 0.45, 0.2);
 
   // Fuselagem deitada, nariz para -Z.
   const fuselagem = malha(perfil([[0.02, -0.5], [0.15, -0.46], [0.21, -0.2], [0.2, 0.12], [0.13, 0.38], [0.04, 0.52], [0, 0.54]], 28), branco);

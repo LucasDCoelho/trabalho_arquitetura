@@ -87,6 +87,12 @@ fieldset { border: 0; padding: 0; }
 .combustivel.baixo strong { color: var(--ambar); }
 .combustivel.critico strong { color: var(--perigo); }
 .linha { font-size: 1.2rem; font-weight: 600; margin-top: .3rem; }
+.placar { list-style: none; padding: 0; margin-top: .6rem; font-size: 1.1rem; font-weight: 600; }
+.placar li { display: flex; align-items: baseline; gap: .5rem; }
+.placar i { flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--c); }
+.placar .nome { max-width: 8.500rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.placar .total { font-variant-numeric: tabular-nums; font-weight: 800; }
+.placar .fora { opacity: .6; }
 .vidas { display: inline-flex; align-items: center; gap: 5px; }
 .vidas svg { width: 20px; height: 22px; fill: var(--osso); }
 .vidas svg.perdida { fill: none; stroke: var(--osso); stroke-width: 1.5; opacity: .6; }
@@ -143,7 +149,16 @@ dialog h2 { font-size: 2.4rem; margin-bottom: .6rem; }
 dialog > p { margin-bottom: .9rem; }
 #form-conta { display: flex; flex-direction: column; gap: .8rem; }
 .erro { color: var(--perigo); font-weight: 600; }
-.erro:empty, #ranking-aviso:empty { display: none; }
+.erro:empty, #ranking-aviso:empty, #sala-aviso:empty { display: none; }
+#sala-escolha { display: flex; flex-direction: column; gap: .8rem; }
+#sala-escolha .detalhe { margin: -.4rem 0 0; }
+.sala-entrar { display: flex; gap: 6px; align-items: end; padding-bottom: .8rem; }
+.sala-entrar .campo { flex: 1; }
+.sala-entrar button { min-height: 46px; }
+.codigo { text-transform: uppercase; letter-spacing: .14em; }
+strong.codigo { display: block; font-size: 4rem; font-weight: 800; line-height: 1; }
+#sala-jogadores li { grid-template-columns: 1fr auto; }
+#sala-jogadores, #sala-espera .detalhe { margin-bottom: .8rem; }
 .filtros { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .8rem; margin-bottom: .8rem; }
 .filtros select { width: auto; min-height: 44px; display: block; }
 .filtros option { background: var(--regolito); }
@@ -168,6 +183,7 @@ kbd { font: inherit; font-weight: 600; display: inline-block; padding: 0 .45rem;
 }
 @media (pointer: coarse) and (max-aspect-ratio: 1/1) {
   .mensagem { top: 196px; bottom: auto; }
+  body[data-modo="multi"] .mensagem { top: 296px; }
 }
 /* Celular deitado */
 @media (max-height: 520px) and (min-width: 641px) {

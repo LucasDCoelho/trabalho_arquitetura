@@ -4,13 +4,16 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { CORES, criarAsteroide, criarInimigo, criarNave, criarPassageiro, criarPlataforma } from './modelos.js';
+import { CORES, CORES_RIVAIS, criarAsteroide, criarEtiqueta, criarInimigo, criarNave, criarPassageiro, criarPlataforma } from './modelos.js';
 import { DIRECAO_SOL, Faiscas, criarCeu, criarGrade, criarLua, criarPoeira, criarTerreno } from './ambiente.js';
 import { RAIO_DETECCAO } from './motor.js';
 
 const ALTURA_NAVE = 0.62;
 const NEBLINA = 0x5c2c1c;
 const RUMO_MENU = Math.atan2(-DIRECAO_SOL.x, -DIRECAO_SOL.z) + 0.18 - Math.PI / 2 - 0.55; // de lado, com o nariz virado para a câmera
+const RUMOS = { CIMA: 0, BAIXO: Math.PI, ESQUERDA: Math.PI / 2, DIREITA: -Math.PI / 2 };
+// Naves na mesma célula ficam lado a lado em vez de sobrepostas.
+const VAGAS_RIVAIS = [[-0.3, 0.14], [0.3, 0.14], [0, 0.4]];
 const mundo = (e, y = 0) => new THREE.Vector3(e.x, y, -e.y);
 const amortecer = THREE.MathUtils.damp;
 
@@ -19,6 +22,7 @@ function descartar(objeto) {
     o.geometry?.dispose();
     for (const m of [o.material].flat()) {
       m?.bumpMap?.dispose();
+      m?.map?.dispose();
       m?.dispose?.();
     }
     if (o.isInstancedMesh) o.dispose();
@@ -78,6 +82,7 @@ export class Cena {
     this.composer.addPass(new OutputPass());
 
     this.vistas = new Map();
+    this.rivais = new Map();
     this.saindo = [];
     this.partida = null;
     this.modo = 'menu';
@@ -136,11 +141,12 @@ export class Cena {
   }
 
   limparEntidades() {
-    for (const v of [...this.vistas.values(), ...this.saindo.map((s) => s.objeto)]) {
+    for (const v of [...this.vistas.values(), ...this.rivais.values(), ...this.saindo.map((s) => s.objeto)]) {
       this.cena.remove(v);
       descartar(v);
     }
     this.vistas.clear();
+    this.rivais.clear();
     this.saindo = [];
   }
 
@@ -169,6 +175,62 @@ export class Cena {
     passageiros.forEach((p) => this.adicionar(p, criarPassageiro(p.tipo), 'passageiro'));
     asteroides.forEach((a, i) => this.adicionar(a, criarAsteroide(i * 3.3 + a.x), 'asteroide'));
     inimigos.forEach((i) => this.adicionar(i, criarInimigo(), 'inimigo'));
+    partida.naves?.filter((n) => n !== partida.minha).forEach((n, i) => this.adicionarRival(n, i));
+  }
+
+  adicionarRival(nave, i) {
+    const vista = criarNave(CORES_RIVAIS[i]);
+    vista.scale.setScalar(0.82);
+    vista.userData.corpo.remove(vista.userData.luzMotor); // uma luz por nave pesaria no celular
+    const etiqueta = criarEtiqueta(nave.nome, CORES_RIVAIS[i]);
+    etiqueta.position.y = 0.72;
+    vista.add(etiqueta);
+    const [dx, dz] = VAGAS_RIVAIS[i];
+    Object.assign(vista.userData, { vaga: new THREE.Vector3(dx, ALTURA_NAVE, dz), rumo: 0, subida: 0, cor: CORES_RIVAIS[i] });
+    vista.position.copy(mundo(nave)).add(vista.userData.vaga);
+    vista.visible = nave.estado === 'EM_ANDAMENTO';
+    this.rivais.set(nave, vista);
+    this.cena.add(vista);
+  }
+
+  embarcar(passageiro, alvo, faiscas) {
+    const vista = this.vistas.get(passageiro);
+    this.vistas.delete(passageiro);
+    this.saindo.push({ objeto: vista, t: 0, alvo });
+    this.faiscas.estourar(faiscas, CORES[passageiro.tipo], 46, { forca: 1.8, subida: 2 });
+  }
+
+  /** Turno de outro piloto, já aplicado no motor. */
+  aplicarTurnoRival(comando, { nave, eventos, embarcado }) {
+    const vista = this.rivais.get(nave);
+    if (comando in RUMOS) vista.userData.rumo = RUMOS[comando];
+    const aqui = mundo(nave).add(vista.userData.vaga);
+    if (embarcado) this.embarcar(embarcado, vista.position, aqui);
+    if (eventos.includes('COLISAO')) this.faiscas.estourar(aqui, CORES.inimigo, 60, { forca: 3 });
+    if (eventos.includes('NAVE_DESTRUIDA')) {
+      this.faiscas.estourar(aqui, 0xffa042, 140, { forca: 4, subida: 2, duracao: 1.6 });
+    }
+    if (nave.estado === 'VITORIA') vista.userData.subida = 0.01;
+    else if (nave.estado !== 'EM_ANDAMENTO') vista.visible = false;
+  }
+
+  animarRivais(dt) {
+    for (const [nave, vista] of this.rivais) {
+      if (!vista.visible) continue;
+      const d = vista.userData;
+      const destino = mundo(nave).add(d.vaga);
+      vista.position.x = amortecer(vista.position.x, destino.x, 11, dt);
+      vista.position.z = amortecer(vista.position.z, destino.z, 11, dt);
+      if (d.subida > 0) {
+        d.subida += dt * 3.2;
+        vista.position.y += d.subida * dt;
+        if (vista.position.y > 20) vista.visible = false;
+      } else if (!this.menosMovimento) {
+        vista.position.y = ALTURA_NAVE + Math.sin(this.tempo * 1.9 + d.vaga.x * 9) * 0.035;
+      }
+      const dif = Math.atan2(Math.sin(d.rumo - vista.rotation.y), Math.cos(d.rumo - vista.rotation.y));
+      vista.rotation.y += dif * (1 - Math.exp(-10 * dt));
+    }
   }
 
   adicionar(entidade, vista, tipo) {
@@ -181,15 +243,9 @@ export class Cena {
 
   /** Reage ao turno já aplicado no motor; as posições novas são alcançadas na animação. */
   aplicarTurno(comando, { eventos, embarcado }) {
-    const rumos = { CIMA: 0, BAIXO: Math.PI, ESQUERDA: Math.PI / 2, DIREITA: -Math.PI / 2 };
-    if (comando in rumos) this.rumo = rumos[comando];
+    if (comando in RUMOS) this.rumo = RUMOS[comando];
     const aqui = mundo(this.partida.missao.nave, ALTURA_NAVE);
-    if (embarcado) {
-      const vista = this.vistas.get(embarcado);
-      this.vistas.delete(embarcado);
-      this.saindo.push({ objeto: vista, t: 0 });
-      this.faiscas.estourar(aqui, CORES[embarcado.tipo], 46, { forca: 1.8, subida: 2 });
-    }
+    if (embarcado) this.embarcar(embarcado, this.nave.position, aqui);
     if (eventos.includes('NAVE_BLOQUEADA_NA_BORDA')) this.tremor = 0.12;
     if (eventos.includes('COLISAO')) {
       this.tremor = 0.5;
@@ -224,6 +280,7 @@ export class Cena {
     this.tempo += dt;
     this.animarNave(dt);
     this.animarEntidades(dt);
+    this.animarRivais(dt);
     this.animarCamera(dt);
     this.faiscas.atualizar(dt);
     this.poeira.material.uniforms.tempo.value = this.menosMovimento ? 0 : this.tempo;
@@ -314,8 +371,8 @@ export class Cena {
     }
     this.saindo = this.saindo.filter((s) => {
       s.t += dt * 1.8;
-      s.objeto.position.x = amortecer(s.objeto.position.x, this.nave.position.x, 6, dt);
-      s.objeto.position.z = amortecer(s.objeto.position.z, this.nave.position.z, 6, dt);
+      s.objeto.position.x = amortecer(s.objeto.position.x, s.alvo.x, 6, dt);
+      s.objeto.position.z = amortecer(s.objeto.position.z, s.alvo.z, 6, dt);
       s.objeto.position.y = s.t * 0.6;
       s.objeto.scale.setScalar(Math.max(0.001, 1 - s.t));
       if (s.t < 1) return true;
