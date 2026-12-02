@@ -1,6 +1,6 @@
 # STATE — Missão Marte Unifor
 
-Atualizado em: 2026-11-09
+Atualizado em: 2026-11-30
 
 ## Decisões técnicas
 
@@ -23,6 +23,7 @@ Atualizado em: 2026-11-09
 | 2026-11-09 | Pontuação declarada pelo cliente, validada por faixas; sessão só em memória; sem fila offline | Escopo da sprint | Cliente adulterado pode forjar pontuação | — |
 | 2026-11-25 | Modo Órbita 3D como visão extra (`TelaPartida3D`, libGDX g3d) sobre o mesmo motor; 2D continua padrão | Impacto visual na apresentação sem mexer no `core` testado; prova a separação domínio/tela | Jogabilidade segue por turnos; tempo real adiado | 28/11 (congelar) |
 | 2026-11-25 | Toque: D-pad → joystick próprio (`JoystickDirecional`) com repetição e trava na borda; botões redondos/arredondados | D-pad exigia um toque por passo e era feio; trava evita gastar ponto segurando contra a parede | Não usa o `Touchpad` do scene2d (exigiria Stage/Skin e a lógica de direção de qualquer jeito) | — |
+| 2026-11-30 | API pública no Render (Blueprint `render.yaml`: Docker + Postgres free, `virginia`) e APK distribuído por QR fixo em `releases/latest/download/missao-marte.apk` | APK no celular real não alcança `10.0.2.2`; ranking global precisa aparecer na demo. Reverte o "pronto, sem publicar" da Sprint 4 | Serviço dorme após 15 min (aquecer `/actuator/health` antes; cliente espera 3 s/5 s); Postgres free expira em 30 dias | Após a apresentação |
 
 ## Bloqueios ativos
 
@@ -30,13 +31,15 @@ Atualizado em: 2026-11-09
 |----|----------|---------|-------------|--------|
 | B01 | Repo de entrega e layout | — | Lucas | Resolvido |
 | B02 | Maven Central bloqueado no ambiente do Claude e na VM do PC | libGDX/JUnit só resolvem no Windows; Claude valida com stubs (JUnit e API gdx) | Lucas roda no PC | Mitigado 2026-11-09 — Claude rodando direto no Windows resolve dependências e roda `gradlew test`/`bootRun` |
-| B05 | Q1 (POST reenviado pelo `HttpURLConnection`) corrigido só via propriedade da JVM | Partida duplicada no ranking no Android | Claude | Aberto — reavaliar na Sprint 4 (chave de idempotência no `POST /partidas`) |
+| B05 | Q1 (POST reenviado pelo `HttpURLConnection`) corrigido só via propriedade da JVM | Partida duplicada no ranking no Android | Claude | Resolvido — `Idempotency-Key` no `POST /partidas` (Sprint 4, T02/T03) |
 | B04 | Android pode não ter APIs Java 11+ usadas no core (`Stream.toList`, `Files.writeString`, `Optional.isEmpty`, records) | Build Android da Sprint 4 | Claude | Aberto — checar minSdk/desugaring na Sprint 4 |
 | B03 | GitHub Project, issues e milestones não criados | Nota de gestão (histórico real) | Lucas | Aberto |
 
 ## Lições aprendidas
 
 - 2026-11-04 — Confirmar `java -version` da máquina do operador antes de fixar versão do Gradle.
+- 2026-11-30 — Provedor de nuvem entrega URL de banco `postgres://`, não JDBC: checar o formato antes de assumir que o perfil `prod` sobe lá.
+- 2026-11-30 — Módulo novo no `settings.gradle` quebrou o `docker build` (Gradle 9 exige a pasta de todo projeto incluído) e ninguém viu: refazer o `docker build` sempre que mexer em `settings.gradle`.
 
 ## Deferred ideas
 
@@ -49,8 +52,8 @@ Atualizado em: 2026-11-09
 
 ## Sessão atual
 
-**Última atividade:** 2026-11-25 — Modo Órbita 3D + joystick de toque (testes verdes, APK no Pixel 9). Antes: validação das sprints 1–4: `gradlew test` verde (core 51, console 7, jogo 147 + 2 pulados, servidor 51); código das sprints 1–4 completo e commitado; APK debug existe (09/11)
-**Feature em progresso:** Modo 3D implementado (`.specs/features/modo-3d/`, `docs/modo-3d.md`), testes verdes, verificado no desktop e no Pixel 9 — falta commit. Sprint 4: T06 (QA) 🔄 e T07 (E2E no emulador, `docs/sprint-4-android.md`) ⏳
-**Pendências de gestão (bloqueiam nota, não código):** 18 commits locais não enviados (`origin/migracao-jogo` parou no Sprint 1); nenhuma tag; B03 — issues desativadas no repo, 0 issues/milestones, GitHub Project não confirmado; README com tabela de andamento desatualizada e GitHub do P.O. divergente (`carvalho-jp` × `ccarvalho-jp`); histórico com 1 autor só; roteiros manuais das Sprints 2 e 3 sem evidência; `desktop/bin/` e `servidor/bin/` fora do `.gitignore`
-**Próxima ação:** push + tags → habilitar issues, milestones e Project (retroativo, com responsáveis) → T06/T07 da Sprint 4 → atualizar README
-**Contexto a carregar:** `.specs/features/sprint-4/tasks.md`
+**Última atividade:** 2026-11-30 — Preparado deploy da API no Render: `render.yaml`, conversão `postgresql://` → JDBC (`UrlBancoDados`, 4 testes), `docs/deploy-render.md`, roteiro `docs/api/missao-marte.http`, QR do APK (`docs/qrcode-apk.png/.svg`). `:servidor:test` verde (55).
+**Feature em progresso:** Deploy Render — falta o operador aplicar o Blueprint, gerar o APK com a URL pública e publicar a release `missao-marte.apk`. Sprint 4: T06 (QA) 🔄 e T07 ⏳.
+**Pendências de gestão (bloqueiam nota, não código):** nenhuma tag; B03 — issues/milestones/Project; README desatualizado; `desktop/bin/` e `servidor/bin/` fora do `.gitignore`
+**Próxima ação:** commit + push → Blueprint no Render → APK com `-Pmissaomarte.servidor=https://…onrender.com` → release no GitHub → testar QR no celular
+**Contexto a carregar:** `docs/deploy-render.md`, `.specs/features/sprint-4/tasks.md`

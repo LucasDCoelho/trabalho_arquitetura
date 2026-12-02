@@ -13,6 +13,9 @@ COPY console/build.gradle console/build.gradle
 COPY jogo/build.gradle jogo/build.gradle
 COPY desktop/build.gradle desktop/build.gradle
 COPY servidor servidor
+# O settings.gradle inclui ':android' e o Gradle 9 exige a pasta. Vazia (sem build.gradle), o plugin
+# Android não é aplicado e a imagem não precisa do Android SDK.
+RUN mkdir -p android
 
 # O gradlew pode chegar com CRLF (checkout no Windows), o que quebraria o shebang no Linux.
 RUN sed -i 's/\r$//' gradlew && chmod +x gradlew \
