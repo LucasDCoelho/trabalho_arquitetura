@@ -1,0 +1,57 @@
+### Fluxo completo da API de ranking (contrato: docs/api/openapi.yaml).
+### Roda no VS Code (extensão REST Client) ou no IntelliJ (HTTP Client): "Send Request" em cada bloco, em ordem.
+### Troque @base para o servidor publicado (ex.: https://missao-marte-servidor.onrender.com).
+### No Render free, chame o /actuator/health primeiro: o serviço dorme e leva ~1 min para acordar.
+
+@base = http://localhost:8080
+@nome = Piloto Demo
+@senha = senha-da-demo-123
+
+### 0. Saúde do servidor
+GET {{base}}/actuator/health
+
+### 1. Cadastro (201 + token). Se o nome já existir: 409 NOME_EM_USO, siga para o login.
+# @name cadastro
+POST {{base}}/api/v1/auth/cadastro
+Content-Type: application/json
+
+{ "nome": "{{nome}}", "senha": "{{senha}}" }
+
+### 2. Login (200 + token)
+# @name login
+POST {{base}}/api/v1/auth/login
+Content-Type: application/json
+
+{ "nome": "{{nome}}", "senha": "{{senha}}" }
+
+### 3. Registrar partida (201). Repetir com a mesma Idempotency-Key devolve 200 e o mesmo id.
+POST {{base}}/api/v1/partidas
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+Idempotency-Key: 3f1c2b9a-6d4e-4f8a-9b7c-1a2b3c4d5e6f
+
+{
+  "dificuldade": "MEDIO",
+  "estado": "VITORIA",
+  "pontuacao": 120,
+  "movimentos": 40,
+  "passageirosResgatados": 3,
+  "tempoSegundos": 95
+}
+
+### 4. Minhas partidas
+GET {{base}}/api/v1/partidas/minhas?limite=5
+Authorization: Bearer {{login.response.body.token}}
+
+### 5. Ranking global (público, só vitórias)
+GET {{base}}/api/v1/ranking?limite=10
+
+### 6. Ranking filtrado por dificuldade
+GET {{base}}/api/v1/ranking?limite=10&dificuldade=INSANO
+
+### 7. Erro padronizado: sem token (401 NAO_AUTENTICADO, application/problem+json)
+GET {{base}}/api/v1/partidas/minhas
+
+### 8. Logout (204); depois disso o token não vale mais
+POST {{base}}/api/v1/auth/logout
+Authorization: Bearer {{login.response.body.token}}
