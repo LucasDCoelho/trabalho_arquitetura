@@ -58,6 +58,6 @@ Atualizado em: 2026-12-02
 **Última atividade:** 2026-12-02 — Login com Google na web implementado (servidor e página, testes verdes); falta testar com Client ID real.
 **Antes:** 2026-12-02 — Multiplayer web pronto e testado com dois navegadores locais (corrida completa, revanche, queda e volta, saída do anfitrião, celular emulado). 34 testes Node + 69 do servidor verdes.
 **Feature em progresso:** Versão web — código pronto, publicada pelo Render a partir da `migracao-jogo`. Deploy Render no ar (`https://missao-marte-servidor-rtfm.onrender.com`) e release `v0.4.0` publicada com o APK (link do QR baixa). Sprint 4: T06 (QA) 🔄 e T07 ⏳.
-**Pendências de gestão (bloqueiam nota, não código):** só a tag `v0.4.0`, faltam as `sprint-N`; B03 — issues/milestones/Project; README desatualizado; `desktop/bin/` e `servidor/bin/` fora do `.gitignore`
+**Pendências de gestão (bloqueiam nota, não código):** só a tag `v0.4.0`, faltam as `sprint-N`; B03 — issues/milestones/Project; README atualizado em 2026-12-02 (links para RELATORIO-TECNICO.md/.pdf, commitados juntos); `desktop/bin/` e `servidor/bin/` fora do `.gitignore`
 **Próxima ação:** criar o Client ID e pôr `GOOGLE_CLIENT_ID` no Render (`docs/deploy-render.md`); dar push do multiplayer (publica no Render) e jogar em dois aparelhos reais; testar APK (QR) e página num celular real → README, relatório, retrospectiva
 **Contexto a carregar:** `docs/deploy-render.md`, `.specs/features/sprint-4/tasks.md`
